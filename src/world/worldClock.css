@@ -1,0 +1,50 @@
+/* Shared world clock, top-right; the top-left holds the farm hint card. */
+.world-clock {
+	position: absolute;
+	top: 1rem;
+	right: 1rem;
+	z-index: 21;
+	display: flex;
+	align-items: baseline;
+	gap: 0.55rem;
+	padding: 0.5rem 0.7rem;
+	border: 1px solid rgba(154, 139, 114, 0.6);
+	border-radius: 0.5rem;
+	background: rgba(23, 17, 10, 0.9);
+	color: var(--cream);
+	font-size: 0.8rem;
+	pointer-events: none;
+}
+
+.world-clock-phase {
+	color: var(--leaf);
+	font-weight: 700;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+}
+
+.world-clock[data-phase="night"] .world-clock-phase {
+	color: var(--plum);
+}
+
+.world-clock-time {
+	font-weight: 700;
+	font-variant-numeric: tabular-nums;
+}
+
+.world-clock-next {
+	color: var(--husk);
+	font-size: 0.72rem;
+	font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 640px) {
+	.world-clock {
+		top: 0.5rem;
+		right: 0.5rem;
+	}
+
+	.world-clock-next {
+		display: none;
+	}
+}

@@ -287,3 +287,17 @@ test("balance belongs to the account across a reload", async ({ page }) => {
 	await page.reload();
 	await expect(page.getByTestId("farm-balance")).toContainText("60");
 });
+
+test("shows the world clock on the farm and in the marketplace", async ({
+	page,
+}) => {
+	await registerFast(page, uniqueName("Clock"));
+	const clock = page.getByTestId("world-clock");
+	await expect(clock).toBeVisible();
+	await expect(page.getByTestId("world-clock-phase")).toHaveText(/Day|Night/);
+	await expect(page.getByTestId("world-clock-time")).toHaveText(/\d{2}:\d{2}/);
+
+	await page.goto(worldUrl("marketplace"));
+	await waitForWorld(page);
+	await expect(clock).toBeVisible();
+});

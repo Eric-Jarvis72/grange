@@ -964,6 +964,27 @@ never moves quest counters or barn counts itself. `FarmNpc` follows the live
 farmhouse prop position (`x + 145, y + 40`) and hides when the house is packed
 into the inventory. See `notes/npc-tutorial.md`.
 
+### 8.9 World clock and day/night
+
+A full day/night cycle lasts 36 real minutes: 24 minutes of day and 12 of night.
+`Grange.WorldClock` (started in `Application`; broadcasts disabled in tests via
+`:start_world_clock`) is authoritative and treats cycle time `0` as dawn. It
+pushes a `worldTime` snapshot to the `lobby` every second, and the lobby join
+reply plus every farm view also carry a `time` snapshot. The client stores it in
+`useGameStore.worldTime` and extrapolates with `cycleTimeNow` from
+`shared/mechanics.ts`; those constants mirror `Grange.DayNight`.
+
+- `src/world/LightingOverlay.tsx` tints and lights every scene from the clock.
+- At night the pause menu offers "Sleep Until Morning": a solo player skips the
+  night immediately, otherwise `Grange.SleepVotes` runs a farm-wide vote. A skip
+  resets the clock to dawn and applies due catalysts.
+- `src/world/WorldClock.tsx` is the top-right HUD clock, rendered in every world
+  area. It shows the in-game time, `Day`/`Night`, and a Dusk/Dawn countdown.
+  `worldClockReading` maps the 24-minute day to 06:00-22:00 and the 12-minute
+  night to 22:00-06:00, so both phases advance at the same 40 in-game minutes
+  per real minute. There is no day counter yet.
+- Tests: `src/world/dayNight.test.ts`, `backend/test/grange/day_night_test.exs`.
+
 ---
 
 ## 9. Coding conventions

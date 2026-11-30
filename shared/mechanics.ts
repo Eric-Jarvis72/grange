@@ -116,3 +116,73 @@ export function dayPhaseNow(
 ): DayPhase {
 	return dayPhaseFor(cycleTimeNow(time, nowMs));
 }
+
+/** The in-game hour at which the day phase opens. */
+export const DAY_START_HOUR = 6;
+
+/**
+ * A human-readable reading of the world clock. The 24-minute day spans 16
+ * in-game hours (06:00-22:00) and the 12-minute night spans the rest
+ * (22:00-06:00), keeping the same 40 in-game minutes per real minute.
+ */
+export interface WorldClockReading {
+	phase: DayPhase;
+	/** In-game time as 24-hour `HH:MM`. */
+	clock: string;
+	/** The phase that starts when the countdown reaches zero. */
+	nextPhase: DayPhase;
+	/** Milliseconds until the next phase begins. */
+	msUntilNextPhase: number;
+}
+
+const MINUTES_PER_HOUR = 60;
+const SECONDS_PER_MINUTE = 60;
+const MINUTES_PER_DAY = 24 * MINUTES_PER_HOUR;
+const DAY_START_MINUTE = DAY_START_HOUR * MINUTES_PER_HOUR;
+const DAY_SPAN_MINUTES = 16 * MINUTES_PER_HOUR;
+const NIGHT_SPAN_MINUTES = 8 * MINUTES_PER_HOUR;
+
+function formatInGameClock(totalMinutes: number): string {
+	const wrapped =
+		((Math.floor(totalMinutes) % MINUTES_PER_DAY) + MINUTES_PER_DAY) %
+		MINUTES_PER_DAY;
+	const hours = Math.floor(wrapped / MINUTES_PER_HOUR);
+	const minutes = wrapped % MINUTES_PER_HOUR;
+	return `${String(hours).padStart(2, "0")}:${String(minutes).padStart(2, "0")}`;
+}
+
+/** Reads the extrapolated clock as an in-game time and a phase countdown. */
+export function worldClockReading(
+	time: WorldTime,
+	nowMs: number = Date.now(),
+): WorldClockReading {
+	const cycleTime = cycleTimeNow(time, nowMs);
+
+	if (cycleTime < DAY_PHASE_MS) {
+		const progress = cycleTime / DAY_PHASE_MS;
+		return {
+			phase: "day",
+			clock: formatInGameClock(DAY_START_MINUTE + progress * DAY_SPAN_MINUTES),
+			nextPhase: "night",
+			msUntilNextPhase: DAY_PHASE_MS - cycleTime,
+		};
+	}
+
+	const progress = (cycleTime - DAY_PHASE_MS) / NIGHT_PHASE_MS;
+	return {
+		phase: "night",
+		clock: formatInGameClock(
+			DAY_START_MINUTE + DAY_SPAN_MINUTES + progress * NIGHT_SPAN_MINUTES,
+		),
+		nextPhase: "day",
+		msUntilNextPhase: DAY_NIGHT_CYCLE_MS - cycleTime,
+	};
+}
+
+/** Formats a millisecond duration as `m:ss` for the phase countdown. */
+export function formatClockCountdown(ms: number): string {
+	const totalSeconds = Math.max(0, Math.ceil(ms / 1000));
+	const minutes = Math.floor(totalSeconds / SECONDS_PER_MINUTE);
+	const seconds = totalSeconds % SECONDS_PER_MINUTE;
+	return `${minutes}:${String(seconds).padStart(2, "0")}`;
+}
