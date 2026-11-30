@@ -622,7 +622,7 @@ single-use token machinery backs both email verification and password reset.
 
 | Table | Key columns | Notes |
 | --- | --- | --- |
-| `users` | `id` string PK, `username` unique, `email` unique, `password_hash`, `balance` default 100, `is_admin` default false, `inserted_at` | IDs are 32-char lowercase hex strings. No `updated_at`. |
+| `users` | `id` string PK, `username` unique, `email` unique, `password_hash`, `balance` default 100, `bank_balance` default 0, `bank_interest_at` epoch ms, `is_admin` default false, `inserted_at` | IDs are 32-char lowercase hex strings. No `updated_at`. `bank_interest_at` is nil until the account first touches the bank. |
 | `sessions` | `token_hash` string PK, `user_id` FK → `users.id`, `expires_at`, `inserted_at` | Only the SHA-256 hash is stored. |
 | `farms` | `owner` string PK (username), `tomatoes` legacy integer, `fence_count` default 20, `gate_count` default 2, `storage` JSON map default `{}`, `sprinkler_count` default 0, `is_public` default false, `visitor_edit` default false, timestamps | Owner is the **username**, not `users.id`. Settings default to private/read-only. `storage` is the barn-storage container (`BarnStorage`), separate from `barn_items`. |
 | `tiles` | `id`, `owner` FK → `farms.owner`, `x`, `y`, `state` string, `crop` string, `planted_at`/`watered_at`/`ready_at`/`tilled_at` integer ms | Unique `(owner, x, y)`. `state` is one of `tilled`, `planted`, `watered`, `ready`. `tilled_at` is set while the tile is bare `tilled` ground so `FarmTick` can revert abandoned soil to grass. |
@@ -936,7 +936,30 @@ the client repaints it as grass.
 - The server owns the rule; the client only repaints what `farmUpdate`
   delivers.
 
-### 8.8 Farmhand starter quest
+### 8.8 Bank interest
+
+Money left in the savings bank grows. `Grange.BankInterest` owns the rule and
+`Grange.Bank` applies it.
+
+- The daily rate rises with the deposited balance and is **capped at 10%**.
+  Tiers (minimum balance → percent per day): `$0 → 1%`, `$100 → 2%`,
+  `$500 → 4%`, `$2,000 → 7%`, `$10,000 → 10%`. The highest matching tier wins.
+- Interest compounds once per **whole day** of wall-clock time
+  (`:bank_day_ms`, 24 hours by default). Interest for a partial day is held over,
+  not lost.
+- Accrual is **lazy and server-authoritative**: there is no per-user timer.
+  `Bank.transfer/3` and `Bank.view/1` compound every whole day that has elapsed
+  since `users.bank_interest_at` and persist the new balance, so a player earns
+  for the time they were away even if they only open the bank once.
+- A nil `bank_interest_at` (fresh account) starts the clock without
+  back-dating interest, and a transfer never resets the clock, so a deposit made
+  mid-day keeps its elapsed fraction.
+- `/api/bank/balance` returns `{balance, bank_balance, interest_rate, next_tier}`
+  and both bank endpoints apply interest before replying. The teller overlay
+  shows the current daily rate and the next tier. `next_tier` is `nil` at the cap.
+- The rates live only in Elixir; the client displays what the server sends, so
+  there is no TS mirror to keep in sync.
+### 8.9 Farmhand starter quest
 
 A placeholder farmhand (a plain brown rectangle named "Walt") stands beside the
 owner's farmhouse and runs a two-stage selling tutorial. He is owner-only: his
@@ -1190,12 +1213,13 @@ reason (the repo already has one for a deliberate hook dependency).
 - `pnpm test:e2e` runs `vite build` first. If you changed frontend code, do not
   run Playwright without rebuilding.
 - The suite runs `fullyParallel` with **2 workers by default**
-  (`workers: Number(process.env.E2E_WORKERS ?? 2)`), and CI pins `E2E_WORKERS=1`.
-  The larger farm/marketplace scenes saturate the 4-vCPU runner; even two
-  workers drop clicks/keys in movement-heavy specs. A faster local machine
-  started at its own core count just saturates the CPU and makes every walk
-  slower than it is with one. The per-test timeout is 90s (the longest paths,
-  like the casino, set their own larger budget; the heaviest farm specs use
+  (`workers: Number(process.env.E2E_WORKERS ?? 2)`); CI keeps the same two
+  workers so the canvas-heavy walks stay reliable on the runner. A faster local
+  machine started at its own core count just saturates the CPU and makes every
+  walk slower than it is with two; raise `E2E_WORKERS` to experiment. CI retries
+  a failed test once to absorb a slow-runner walk timeout that is unrelated to
+  the change. The per-test timeout is 90s (the longest paths, like the casino,
+  set their own larger budget; the heaviest farm specs use
   `test.setTimeout(150_000)`, and farm multiplayer uses 240_000).
 
 ### 10.4 CI
@@ -1208,7 +1232,7 @@ reason (the repo already has one for a deliberate hook dependency).
 4. Install Chromium.
 5. `pnpm check` (lint, Vitest, ExUnit, build).
 6. `pnpm test:e2e:run` (Playwright only). `pnpm check` already ran `pnpm build`,
-   so the e2e step must not rebuild; CI also sets `E2E_WORKERS=1`.
+   so the e2e step must not rebuild; CI also sets `E2E_WORKERS=2`.
 
 The required status check name is **`test`**; renaming the job silently
 removes the required check from the ruleset. There is also a `secrets` job that
