@@ -42,6 +42,40 @@ migrations automatically on boot. Development and test use
 production uses `<release-root>/data/grange.sqlite3` (override with
 `DATABASE_PATH`).
 
+## Admin account
+
+An admin account is handed every item in the game and effectively unlimited
+Grangecoin. Admins are marked by the server-side `is_admin` flag; the SPA
+grants the full item catalog on sign-in, and the wallet ignores spending while
+the account is an admin.
+
+There is no built-in administrator and no default password. Automatic creation
+is disabled by default and never runs in production. To opt in for local
+development, set all four variables before `pnpm dev`:
+
+```sh
+export GRANGE_START_ADMIN=1
+export GRANGE_ADMIN_USERNAME=admin
+export GRANGE_ADMIN_EMAIL=admin@example.test
+export GRANGE_ADMIN_PASSWORD='choose-a-long-random-password'
+```
+
+If any of the three credentials is missing, startup logs a warning and skips
+admin creation instead of falling back to a known login. The account is
+identified by its configured username; an existing account is only promoted
+when its email also matches, so registering the configured username cannot
+grant admin rights.
+
+To create or promote an admin manually, run:
+
+```sh
+pnpm admin:create -- --username root --email root@example.test --password long-enough
+```
+
+If `--password` is omitted for a new account, the task generates a random
+password and prints it once. Re-running the command on an existing username
+promotes that account; pass `--password` to also reset its password.
+
 ## Tests
 
 - `pnpm test:backend` — Elixir unit + channel tests (ExUnit)

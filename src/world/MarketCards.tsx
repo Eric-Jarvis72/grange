@@ -1,11 +1,14 @@
+import { useState } from "react";
 import type { MarketItemControl } from "./MarketWindow";
 import type { ProduceStallEntry, SeedStallEntry } from "./marketCatalog";
 import {
 	MARKET_CATEGORIES,
 	MARKET_ITEMS,
 	type MarketCategoryId,
+	type MarketItem,
 	type MarketItemId,
 } from "./marketData";
+import { useEconomyBalance } from "./useEconomy";
 
 interface SeedCardProps {
 	entry: SeedStallEntry;
@@ -14,6 +17,10 @@ interface SeedCardProps {
 
 /** A parchment buy card for one seed in the Seed Stall. */
 export function SeedCard({ entry, control }: SeedCardProps) {
+	const max = Math.max(1, control.maxQuantity ?? 1);
+	const [quantity, setQuantity] = useState(1);
+	const current = Math.min(quantity, max);
+
 	return (
 		<article
 			className="market-card market-seed-card"
@@ -32,15 +39,64 @@ export function SeedCard({ entry, control }: SeedCardProps) {
 			>
 				{entry.price} GC
 			</span>
-			<button
-				type="button"
-				className="market-btn market-btn-buy"
-				data-testid={`market-buy-${entry.marketItemId}`}
-				disabled={control.disabled}
-				onClick={() => control.onAction(1)}
+			<span
+				className="market-card-owned"
+				data-testid={`market-owned-${entry.marketItemId}`}
 			>
-				BUY
-			</button>
+				Owned: {control.owned}
+			</span>
+			<div className="market-seed-actions">
+				<button
+					type="button"
+					className="market-btn market-btn-buy"
+					data-testid={`market-buy-${entry.marketItemId}`}
+					disabled={control.disabled}
+					onClick={() => control.onAction(1)}
+				>
+					BUY
+				</button>
+				<div className="market-seed-stepper">
+					<button
+						type="button"
+						data-testid={`market-max-${entry.marketItemId}`}
+						disabled={control.disabled}
+						onClick={() => setQuantity(max)}
+					>
+						MAX
+					</button>
+					<button
+						type="button"
+						data-testid={`market-dec-${entry.marketItemId}`}
+						disabled={control.disabled || current <= 1}
+						onClick={() => setQuantity((value) => Math.max(1, value - 1))}
+					>
+						−
+					</button>
+					<span
+						className="market-qty"
+						data-testid={`market-qty-${entry.marketItemId}`}
+					>
+						×{current}
+					</span>
+					<button
+						type="button"
+						data-testid={`market-inc-${entry.marketItemId}`}
+						disabled={control.disabled || current >= max}
+						onClick={() => setQuantity((value) => Math.min(max, value + 1))}
+					>
+						+
+					</button>
+				</div>
+				<button
+					type="button"
+					className="market-btn market-btn-buy"
+					data-testid={`market-action-${entry.marketItemId}`}
+					disabled={control.disabled}
+					onClick={() => control.onAction(current)}
+				>
+					Buy {current} for ${entry.price * current}
+				</button>
+			</div>
 		</article>
 	);
 }
@@ -100,6 +156,67 @@ export function ProduceCard({ entry, control }: ProduceCardProps) {
 	);
 }
 
+interface BuyQuantityCardProps {
+	id: MarketItemId;
+	item: MarketItem;
+	control: MarketItemControl;
+}
+
+/** A buy card with a quantity field for bulk materials (e.g. 100 nails). */
+function BuyQuantityCard({ id, item, control }: BuyQuantityCardProps) {
+	const balance = useEconomyBalance();
+	const max = Math.max(1, Math.floor(control.maxQuantity ?? 1));
+	const [raw, setRaw] = useState(1);
+	const quantity = Math.min(max, Math.max(1, raw));
+	const cost = item.price * quantity;
+	const disabled = control.disabled || balance < cost;
+
+	return (
+		<article
+			className="market-generic-card"
+			data-testid={`market-item-${id}`}
+		>
+			{item.icon ? (
+				<img
+					className="market-generic-icon"
+					src={item.icon}
+					alt=""
+					aria-hidden="true"
+				/>
+			) : (
+				<span className="market-generic-emoji" aria-hidden="true">
+					{item.emoji}
+				</span>
+			)}
+			<span className="market-card-name">{item.name}</span>
+			<span className="market-card-price">{item.blurb}</span>
+			<span className="market-stock" data-testid={`market-owned-${id}`}>
+				Owned: {control.owned}
+			</span>
+			<label className="market-quantity">
+				<span>Qty</span>
+				<input
+					type="number"
+					min={1}
+					max={max}
+					value={quantity}
+					data-testid={`market-quantity-${id}`}
+					onChange={(event) => setRaw(Number(event.target.value) || 1)}
+				/>
+			</label>
+			<button
+				type="button"
+				className="market-btn market-btn-buy"
+				data-testid={`market-action-${id}`}
+				disabled={disabled}
+				onClick={() => control.onAction(quantity)}
+			>
+				{control.actionLabel} · {cost} GC
+			</button>
+		</article>
+	);
+}
+
 interface GenericCategoryGridProps {
 	categoryId: MarketCategoryId;
 	controls: Record<MarketItemId, MarketItemControl>;
@@ -126,7 +243,12 @@ export function GenericCategoryGrid({
 				{category.items.map((id) => {
 					const item = MARKET_ITEMS[id];
 					const control = controls[id];
-					const quantity = control.maxQuantity ?? item.quantity;
+					if ((control.maxQuantity ?? 1) > 1) {
+						return (
+							<BuyQuantityCard key={id} id={id} item={item} control={control} />
+						);
+					}
+					const quantity = item.quantity;
 					return (
 						<article
 							key={id}
@@ -147,10 +269,7 @@ export function GenericCategoryGrid({
 							)}
 							<span className="market-card-name">{item.name}</span>
 							<span className="market-card-price">{item.blurb}</span>
-							<span
-								className="market-stock"
-								data-testid={`market-owned-${id}`}
-							>
+							<span className="market-stock" data-testid={`market-owned-${id}`}>
 								Owned: {control.owned}
 							</span>
 							<button

@@ -5,6 +5,24 @@ config :grange, ecto_repos: [Grange.Repo]
 # Crops ripen on a timer in dev/prod; tests drive `FarmStore.tick/1` directly.
 config :grange, start_ticker: true
 
+# Savings earn tiered daily interest (capped at 10%). One "day" is 24 hours of
+# wall-clock time; the rate table lives in `Grange.BankInterest`.
+config :grange, bank_day_ms: 86_400_000
+
+# The global day/night clock broadcasts a snapshot every second in dev/prod.
+config :grange, start_world_clock: true
+
+# Automatic administrator creation is opt-in and disabled by default. Even when
+# enabled it never runs in production. Credentials must come from the
+# environment; there is no built-in default login.
+config :grange, start_admin: false
+config :grange, env: config_env()
+
+config :grange,
+  admin_username: nil,
+  admin_email: nil,
+  admin_password: nil
+
 config :grange, GrangeWeb.Endpoint,
   adapter: Bandit.PhoenixAdapter,
   url: [host: "localhost"],
@@ -17,6 +35,11 @@ config :grange, GrangeWeb.Endpoint,
 config :grange, enable_test_routes: false
 
 config :phoenix, :json_library, Jason
+
+# Transactional email goes through this adapter seam. The console adapter is
+# the safe default; production overrides it with Mailtrap in runtime.exs.
+config :grange, :mailer, Grange.Mailer.Console
+config :grange, :app_url, "http://localhost:3200"
 
 config :logger, :console,
   format: "$time $metadata[$level] $message\n",

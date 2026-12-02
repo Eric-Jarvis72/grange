@@ -17,10 +17,17 @@ defmodule Grange.FarmStore do
   alias Grange.{
     Barn,
     BarnItem,
+    BarnStorage,
+    Brewing,
     Crops,
     Farm,
     FarmAction,
+    FarmAnimal,
+    FarmAnimals,
     FarmBootstrap,
+    FarmBroadcast,
+    FarmCatalyst,
+    FarmCatalysts,
     FarmFence,
     FarmFences,
     FarmGate,
@@ -43,12 +50,10 @@ defmodule Grange.FarmStore do
     Tile
   }
 
-  @lobby_topic "lobby"
-
   @spec ensure(String.t()) :: map()
   def ensure(owner) do
     case FarmBootstrap.ensure(owner) do
-      :created -> broadcast_change(owner)
+      :created -> FarmBroadcast.change(owner)
       :existing -> :ok
     end
 
@@ -66,6 +71,7 @@ defmodule Grange.FarmStore do
 
       farm ->
         barn = Barn.map(owner)
+        time = Grange.WorldClock.snapshot()
 
         %{
           owner: owner,
@@ -79,11 +85,17 @@ defmodule Grange.FarmStore do
           sprinklers: FarmSprinklers.list(owner),
           sprinkler_count: farm.sprinkler_count,
           animals: farm.animals,
+          placed_animals: FarmAnimals.list(owner),
           land_level: farm.land_level,
           is_public: farm.is_public,
           visitor_edit: farm.visitor_edit,
           prop_overrides: FarmProps.overrides(owner),
-          prop_inventory: FarmProps.inventory(owner)
+          prop_inventory: FarmProps.inventory(owner),
+          brewery: Brewing.status(owner),
+          storage: BarnStorage.inventory(farm),
+          time: time,
+          cycle_time_ms: time.cycle_time_ms,
+          day_phase: time.phase
         }
     end
   end
@@ -101,12 +113,12 @@ defmodule Grange.FarmStore do
   Runs an action on `owner`'s farm on behalf of `actor`.
 
   Owners and visitors with edit permission share the same farm state, but seed
-  spending and mutation drops follow the actor so a visitor cannot consume the
-  owner's seed ledger.
+  spending follows the actor so a visitor cannot consume the owner's seed
+  ledger.
   """
   @spec action(String.t(), map(), String.t()) :: {:ok, map()} | {:error, String.t()}
   def action(owner, action, actor) when is_binary(actor) do
-    case normalize(action) do
+    case FarmAction.normalize(action) do
       {:ok, kind, x, y, opts} -> run(owner, actor, kind, x, y, opts)
       :error -> {:error, "invalid action"}
     end
@@ -135,7 +147,7 @@ defmodule Grange.FarmStore do
   @doc "Broadcasts the farm and returns its refreshed view."
   @spec refresh(String.t()) :: {:ok, map()}
   def refresh(owner) do
-    broadcast_change(owner)
+    FarmBroadcast.change(owner)
     {:ok, view(owner)}
   end
 
@@ -146,11 +158,35 @@ defmodule Grange.FarmStore do
 
   def sell(_owner, _item, _count), do: {:error, "invalid sale"}
 
+  @doc "Consumes one overnight catalyst and queues its dawn transformation."
+  @spec use_catalyst(String.t(), String.t()) :: {:ok, map()} | {:error, String.t()}
+  def use_catalyst(owner, item), do: FarmCatalysts.schedule(owner, item)
+
+  @doc "Applies every pending catalyst, e.g. when sleep skips the night."
+  @spec apply_dawn_catalysts() :: [map()]
+  def apply_dawn_catalysts do
+    results = FarmCatalysts.apply_all()
+    owners = results |> Enum.map(& &1.owner) |> Enum.uniq() |> Enum.sort()
+
+    FarmBroadcast.catalysts(results)
+    Enum.each(owners, &FarmBroadcast.farm/1)
+    if owners != [], do: FarmBroadcast.lobby()
+    results
+  end
+
   @spec tick(integer()) :: [String.t()]
   def tick(now \\ System.system_time(:millisecond)) do
-    owners = FarmTick.run(now)
-    Enum.each(owners, &broadcast_farm/1)
-    if owners != [], do: broadcast_lobby()
+    field_owners = FarmTick.run(now)
+    catalyst_results = FarmCatalysts.apply_due(now)
+    FarmBroadcast.catalysts(catalyst_results)
+
+    owners =
+      (field_owners ++ Enum.map(catalyst_results, & &1.owner))
+      |> Enum.uniq()
+      |> Enum.sort()
+
+    Enum.each(owners, &FarmBroadcast.farm/1)
+    if owners != [], do: FarmBroadcast.lobby()
     owners
   end
 
@@ -163,10 +199,13 @@ defmodule Grange.FarmStore do
       PlayerItem,
       InventoryItem,
       InventorySlot,
+      FarmCatalyst,
       FarmFence,
       FarmGate,
       FarmSprinkler,
       FarmProp,
+      Grange.NpcQuestRecord,
+      FarmAnimal,
       FarmRecord
     ]
     |> Enum.each(&Repo.delete_all/1)
@@ -181,10 +220,6 @@ defmodule Grange.FarmStore do
 
   defp apply_action(owner, actor, kind, x, y, opts) do
     case Repo.transaction(fn -> mutate_or_rollback(owner, actor, kind, x, y, opts) end) do
-      {:ok, {:drops, drops}} ->
-        broadcast_change(owner)
-        {:ok, Map.put(view(owner), :drops, drops)}
-
       {:ok, :ok} ->
         refresh(owner)
 
@@ -197,10 +232,8 @@ defmodule Grange.FarmStore do
   end
 
   defp mutate_or_rollback(owner, actor, kind, x, y, opts) do
-    case mutate(owner, actor, kind, x, y, opts) do
-      {:error, reason} -> Repo.rollback(reason)
-      result -> result
-    end
+    with {:error, reason} <- mutate(owner, actor, kind, x, y, opts),
+         do: Repo.rollback(reason)
   end
 
   defp mutate(owner, _actor, :till, x, y, _opts) do
@@ -229,6 +262,12 @@ defmodule Grange.FarmStore do
   defp mutate(owner, _actor, :remove_gate, x, y, _opts),
     do: reorient_gates(owner, FarmGates.remove(owner, x, y))
 
+  defp mutate(owner, _actor, :place_animal, x, y, opts),
+    do: FarmAnimals.place(owner, opts[:animal], x, y)
+
+  defp mutate(owner, _actor, :remove_animal, x, y, _opts),
+    do: FarmAnimals.pickup(owner, x, y)
+
   defp mutate(owner, _actor, kind, x, y, _opts)
        when kind in [:place_sprinkler, :remove_sprinkler],
        do: FarmSprinklers.action(owner, kind, x, y)
@@ -256,7 +295,7 @@ defmodule Grange.FarmStore do
   defp transform(owner, _actor, tile, :water, _opts),
     do: FieldWater.water(owner, tile, now_ms())
 
-  defp transform(owner, actor, tile, :harvest, opts) do
+  defp transform(owner, _actor, tile, :harvest, opts) do
     {crop_id, remaining} = Crops.parse_crop(tile.crop)
 
     cond do
@@ -265,11 +304,7 @@ defmodule Grange.FarmStore do
 
       Crops.can_harvest?(crop_id, opts[:tool]) ->
         Barn.add(owner, crop_id, 1)
-        families = FieldWater.neighbor_families(owner, tile.x, tile.y)
-        drops = FarmAction.mutation_drops(crop_id, tile.state, families, opts, :rand.uniform())
-        Enum.each(drops, &Inventory.add(actor, &1, 1))
         regrow_or_clear(owner, tile, crop_id, remaining)
-        {:drops, drops}
 
       true ->
         {:error, "#{Crops.get(crop_id).name} needs a scythe"}
@@ -322,60 +357,8 @@ defmodule Grange.FarmStore do
     :ok
   end
 
-  @kinds %{
-    "till" => :till,
-    "plant" => :plant,
-    "water" => :water,
-    "harvest" => :harvest,
-    "place_fence" => :place_fence,
-    "remove_fence" => :remove_fence,
-    "place_gate" => :place_gate,
-    "remove_gate" => :remove_gate,
-    "place_sprinkler" => :place_sprinkler,
-    "remove_sprinkler" => :remove_sprinkler
-  }
-
-  defp normalize(action) when is_map(action) do
-    kind = Map.get(@kinds, to_string(fetch(action, "kind")))
-    x = to_integer(fetch(action, "x"))
-    y = to_integer(fetch(action, "y"))
-
-    if kind && is_integer(x) && is_integer(y) do
-      {:ok, kind, x, y, FarmAction.opts(action)}
-    else
-      :error
-    end
-  end
-
-  defp normalize(_action), do: :error
-
-  defp fetch(map, key), do: Map.get(map, key) || Map.get(map, String.to_atom(key))
-  defp to_integer(value) when is_integer(value), do: value
-
-  defp to_integer(value) when is_binary(value) do
-    case Integer.parse(value) do
-      {int, ""} -> int
-      _ -> nil
-    end
-  end
-
-  defp to_integer(_value), do: nil
-
   defp tile_at(owner, x, y) do
     Repo.one(from(t in Tile, where: t.owner == ^owner and t.x == ^x and t.y == ^y))
-  end
-
-  defp broadcast_change(owner) do
-    broadcast_farm(owner)
-    broadcast_lobby()
-  end
-
-  defp broadcast_farm(owner) do
-    GrangeWeb.Endpoint.broadcast("farm:" <> owner, "farmUpdate", %{farm: view(owner)})
-  end
-
-  defp broadcast_lobby do
-    GrangeWeb.Endpoint.broadcast(@lobby_topic, "farms", %{farms: summaries()})
   end
 
   defp now_ms, do: System.system_time(:millisecond)

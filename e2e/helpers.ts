@@ -9,20 +9,34 @@ export {
 	BASE,
 	enterFarm,
 	login,
+	mailboxFor,
 	type RegisterFastOptions,
 	register,
 	registerAccount,
 	registerFast,
 	TEST_PASSWORD,
+	tokenFrom,
 	uniqueName,
 	waitForWorld,
 	worldUrl,
 } from "./support/auth";
 export {
+	expectChatCleared,
+	expectChatLine,
+	expectGameNotice,
+	expectNoChatLine,
+	openChat,
+	sendChat,
+} from "./support/chat";
+export {
 	clickFarmTile,
 	clickWorld,
 	farmTilePosition,
 	hoverFarmTile,
+	movePlayerIntoReach,
+	movePlayerNear,
+	playerPosition,
+	tapFarmTile,
 	worldPoint,
 } from "./support/farm";
 export { emoteList, waitForEmote } from "./support/emotes";
@@ -40,6 +54,7 @@ export {
 	walkToHardwareStore,
 	walkToLivestock,
 	walkToProduceMarket,
+	walkToRealtor,
 	walkToSeedMarket,
 	walkUntilPrompt,
 } from "./support/nav";

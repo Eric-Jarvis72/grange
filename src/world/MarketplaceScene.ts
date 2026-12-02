@@ -6,16 +6,21 @@ import {
 	MARKETPLACE_LIVESTOCK_ENTRANCE,
 	MARKETPLACE_BANK_ENTRANCE,
 	MARKETPLACE_HARDWARE_ENTRANCE,
+	MARKETPLACE_REALTOR_ENTRANCE,
 	MARKETPLACE_COLUMNS,
-	MARKETPLACE_WIDTH,
+	MARKETPLACE_MIN_COLUMN,
+	MARKETPLACE_MIN_ROW,
 	MARKETPLACE_PLAYER_SPAWN,
 	MARKETPLACE_PRODUCE_MARKET_ENTRANCE,
+	MARKETPLACE_ROWS,
 	MARKETPLACE_SEED_MARKET_ENTRANCE,
 	MARKETPLACE_TRAIN_STOP,
+	MARKETPLACE_WIDTH,
 	marketplaceProps,
 	marketplaceTerrainAt,
 } from "./marketplaceData";
 import { marketplaceImages } from "./marketplaceResources";
+import { TILE_SIZE } from "./mapData";
 import { marketplaceWalkObstacles } from "./sceneObstacles";
 import { addProps, addTerrain } from "./sceneRendering";
 import { findTrainRest, TrainController } from "./train";
@@ -33,6 +38,7 @@ export class MarketplaceScene extends WalkingScene {
 		onAreaChange: (area: WorldArea) => void,
 		onOpenMarket: (market: MarketId) => void,
 		onOpenTravel: () => void,
+		onOpenRealtor: () => void,
 	) {
 		super({
 			area: "Marketplace",
@@ -40,17 +46,19 @@ export class MarketplaceScene extends WalkingScene {
 			hubArea: "marketplace",
 			obstacles: marketplaceWalkObstacles,
 			worldWidth: MARKETPLACE_WIDTH,
+			worldMinX: MARKETPLACE_MIN_COLUMN * TILE_SIZE,
+			worldMinY: MARKETPLACE_MIN_ROW * TILE_SIZE,
 			interactions: [
 				{
 					position: ex.vec(MARKETPLACE_TRAIN_STOP.x, MARKETPLACE_TRAIN_STOP.y),
-					prompt: "Press E or Enter to board the train",
+					prompt: "Press E to board the train",
 					canInteract: () => this.train?.canBoard() ?? false,
 					action: onOpenTravel,
 				},
 				{
 					position: ex.vec(MARKETPLACE_BANK_ENTRANCE.x, MARKETPLACE_BANK_ENTRANCE.y),
 					destination: "bank",
-					prompt: "Press E or Enter to enter the bank",
+					prompt: "Press E to enter the bank",
 					radius: 72,
 				},
 				{
@@ -58,9 +66,18 @@ export class MarketplaceScene extends WalkingScene {
 						MARKETPLACE_HARDWARE_ENTRANCE.x,
 						MARKETPLACE_HARDWARE_ENTRANCE.y,
 					),
-					prompt: "Press E or Enter to shop at the hardware store",
+					prompt: "Press E to shop at the hardware store",
 					radius: 95,
 					action: () => onOpenMarket("hardware"),
+				},
+				{
+					position: ex.vec(
+						MARKETPLACE_REALTOR_ENTRANCE.x,
+						MARKETPLACE_REALTOR_ENTRANCE.y,
+					),
+					prompt: "Press E to visit the realtor",
+					radius: 90,
+					action: onOpenRealtor,
 				},
 				{
 					position: ex.vec(
@@ -68,7 +85,7 @@ export class MarketplaceScene extends WalkingScene {
 						MARKETPLACE_LIVESTOCK_ENTRANCE.y,
 					),
 					destination: "livestock-market",
-					prompt: "Press E or Enter to enter the livestock market",
+					prompt: "Press E to enter the livestock market",
 					radius: 72,
 				},
 				{
@@ -77,7 +94,7 @@ export class MarketplaceScene extends WalkingScene {
 						MARKETPLACE_CASINO_ENTRANCE.y,
 					),
 					destination: "casino",
-					prompt: "Press E or Enter to enter the casino",
+					prompt: "Press E to enter the casino",
 					radius: 105,
 				},
 				{
@@ -85,7 +102,7 @@ export class MarketplaceScene extends WalkingScene {
 						MARKETPLACE_SEED_MARKET_ENTRANCE.x,
 						MARKETPLACE_SEED_MARKET_ENTRANCE.y,
 					),
-					prompt: "Press E or Enter to enter the seed market",
+					prompt: "Press E to enter the seed market",
 					radius: 95,
 					action: () => onOpenMarket("seed"),
 				},
@@ -94,7 +111,7 @@ export class MarketplaceScene extends WalkingScene {
 						MARKETPLACE_PRODUCE_MARKET_ENTRANCE.x,
 						MARKETPLACE_PRODUCE_MARKET_ENTRANCE.y,
 					),
-					prompt: "Press E or Enter to enter the produce market",
+					prompt: "Press E to enter the produce market",
 					radius: 95,
 					action: () => onOpenMarket("produce"),
 				},
@@ -106,7 +123,14 @@ export class MarketplaceScene extends WalkingScene {
 
 	override onInitialize(): void {
 		this.backgroundColor = ex.Color.fromHex("#79a44d");
-		addTerrain(this, marketplaceTerrainAt, MARKETPLACE_COLUMNS);
+		addTerrain(
+			this,
+			marketplaceTerrainAt,
+			MARKETPLACE_COLUMNS,
+			MARKETPLACE_ROWS,
+			MARKETPLACE_MIN_COLUMN,
+			MARKETPLACE_MIN_ROW,
+		);
 		addProps(this, marketplaceProps, marketplaceImages);
 		this.train = new TrainController(findTrainRest(marketplaceProps), this);
 		this.addPlayer();

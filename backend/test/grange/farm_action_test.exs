@@ -4,24 +4,26 @@ defmodule Grange.FarmActionTest do
 
   alias Grange.FarmAction
 
-  test "opts/1 normalises crop, tool, and combo fields" do
-    opts = %{"crop" => "wheat", "tool" => "scythe", "comboMutationMultiplier" => 1.5}
-    assert FarmAction.opts(opts) == %{crop: "wheat", tool: :scythe, combo: 1.5}
-    assert FarmAction.opts(%{}) == %{crop: nil, tool: nil, combo: nil}
+  test "opts/1 normalises crop, animal, and tool fields" do
+    opts = %{"crop" => "wheat", "tool" => "scythe"}
+    assert FarmAction.opts(opts) == %{crop: "wheat", animal: nil, tool: :scythe}
+    assert FarmAction.opts(%{}) == %{crop: nil, animal: nil, tool: nil}
     assert FarmAction.opts(%{"crop" => "bogus", "tool" => "fork"})[:crop] == nil
+    assert FarmAction.opts(%{"animal" => "hen"})[:animal] == "hen"
+    assert FarmAction.opts(%{"animal" => "pig"})[:animal] == "pig"
+    assert FarmAction.opts(%{"animal" => "dragon"})[:animal] == nil
   end
 
-  test "combo_count maps the multiplier into a tier count" do
-    assert FarmAction.combo_count(%{combo: 1.5}) == 15
-    assert FarmAction.combo_count(%{combo: 1.0}) == 0
-    assert FarmAction.combo_count(%{}) == 0
-  end
+  test "normalize/1 splits a payload into kind, coordinates, and opts" do
+    assert FarmAction.normalize(%{"kind" => "plant", "x" => 3, "y" => "4", "crop" => "wheat"}) ==
+             {:ok, :plant, 3, 4, %{crop: "wheat", animal: nil, tool: nil}}
 
-  test "mutation_drops only fires for standard crops" do
-    assert FarmAction.mutation_drops("lettuce", :ready, [], %{combo: 1.5}, 0.0) ==
-             ["frost-lettuce-seed"]
+    assert FarmAction.normalize(%{"kind" => "till", "x" => 0, "y" => 0}) ==
+             {:ok, :till, 0, 0, %{crop: nil, animal: nil, tool: nil}}
 
-    assert FarmAction.mutation_drops("midas_wheat", :ready, [], %{combo: 1.5}, 0.0) == []
-    assert FarmAction.mutation_drops("lettuce", :ready, [], %{}, 0.999) == []
+    assert FarmAction.normalize(%{"kind" => "dance", "x" => 0, "y" => 0}) == :error
+    assert FarmAction.normalize(%{"kind" => "till", "x" => "left", "y" => 0}) == :error
+    assert FarmAction.normalize(%{"kind" => "till", "x" => 0}) == :error
+    assert FarmAction.normalize(nil) == :error
   end
 end

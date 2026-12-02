@@ -32,12 +32,12 @@ export class LivestockMarketScene extends WalkingScene {
 					position: ex.vec(LIVESTOCK_EXIT.x, LIVESTOCK_EXIT.y),
 					destination: "marketplace",
 					destinationSpawn: { x: MARKETPLACE_LIVESTOCK_ENTRANCE.x, y: MARKETPLACE_LIVESTOCK_ENTRANCE.y + 48 },
-					prompt: "Press E or Enter to leave the livestock market",
+					prompt: "Press E to leave the livestock market",
 					radius: 54,
 				},
 				...livestockPens.map((pen) => ({
 					position: ex.vec(pen.approachX, pen.approachY),
-					prompt: `Press E or Enter to buy a ${pen.name.toLowerCase()} ($${pen.price})`,
+					prompt: `Press E to buy a ${pen.name.toLowerCase()} ($${pen.price})`,
 					radius: 68,
 					action: () => onOpenPen(pen.id),
 				})),
@@ -55,7 +55,9 @@ export class LivestockMarketScene extends WalkingScene {
 	}
 
 	private addPen(pen: (typeof livestockPens)[number]): void {
-		this.addImage(livestockAnimalImages[pen.id], pen.x, pen.y - 76, pen.animalWidth, 10);
+		// Draw the animal above the pen/fence (z 30) so the fence never covers
+		// its head, but below the sign (z 40).
+		this.addImage(livestockAnimalImages[pen.id], pen.x, pen.y - 76, pen.animalWidth, 35);
 		this.addImage(livestockTroughImage, pen.x + 88, pen.y - 56, 62, 12);
 		this.addImage(livestockPenImage, pen.x, pen.y, pen.width, 30);
 		const signX = pen.x < MAP_WIDTH / 2 ? pen.x + 160 : pen.x - 160;

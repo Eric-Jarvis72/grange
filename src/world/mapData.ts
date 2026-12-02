@@ -1,17 +1,39 @@
+import { MAX_INTERACTION_DISTANCE } from "./interaction";
+
 export const TILE_SIZE = 64;
 export const MAP_COLUMNS = 18;
 export const MAP_ROWS = 12;
 export const MAP_WIDTH = MAP_COLUMNS * TILE_SIZE;
 export const MAP_HEIGHT = MAP_ROWS * TILE_SIZE;
 
-/** Each purchase adds a two-tile band outside the original farm. */
-export const LAND_PRICES = [250, 500, 1000, 2000] as const;
+/**
+ * The full farm world, including the scenic land around the original plot.
+ * `farmBounds(level)` decides how much of it the player owns and can edit;
+ * the final land purchase unlocks all of it. This stays wider than the old
+ * 18x12 map so the camera can scroll on a widescreen instead of revealing
+ * unreachable decoration.
+ */
+export const FARM_WORLD_MIN_COLUMN = -6;
+export const FARM_WORLD_MAX_COLUMN = 24;
+export const FARM_WORLD_MIN_ROW = -4;
+export const FARM_WORLD_MAX_ROW = 11;
+export const FARM_WORLD_WIDTH =
+	(FARM_WORLD_MAX_COLUMN - FARM_WORLD_MIN_COLUMN + 1) * TILE_SIZE;
+export const FARM_WORLD_HEIGHT =
+	(FARM_WORLD_MAX_ROW - FARM_WORLD_MIN_ROW + 1) * TILE_SIZE;
+
+/**
+ * Each purchase expands the farm outward. The final parcel reaches the full
+ * world bounds above, so a fully bought farm is walkable and placeable to the
+ * edge of the widescreen view.
+ */
+export const LAND_PRICES = [250, 500, 1000, 2000, 4000] as const;
 export function farmBounds(level: number) {
 	return {
-		minColumn: level >= 2 ? -2 : 0,
-		maxColumn: level >= 3 ? 19 : 17,
-		minRow: level >= 4 ? -4 : level >= 1 ? -2 : 0,
-		maxRow: 11,
+		minColumn: level >= 5 ? FARM_WORLD_MIN_COLUMN : level >= 2 ? -2 : 0,
+		maxColumn: level >= 5 ? FARM_WORLD_MAX_COLUMN : level >= 3 ? 19 : 17,
+		minRow: level >= 4 ? FARM_WORLD_MIN_ROW : level >= 1 ? -2 : 0,
+		maxRow: FARM_WORLD_MAX_ROW,
 	};
 }
 export function ownsFarmTile(column: number, row: number, level: number): boolean {
@@ -47,6 +69,7 @@ export type PropKey =
 	| "daisies"
 	| "marigolds"
 	| "blue-flowers"
+	| "brewery"
 	| "starter-train";
 
 export type MovablePropKey = Exclude<PropKey, "starter-train">;
@@ -64,6 +87,7 @@ export const MOVABLE_PROP_ASSETS: readonly MovablePropKey[] = [
 	"daisies",
 	"marigolds",
 	"blue-flowers",
+	"brewery",
 ];
 export const isMovablePropAsset = (asset: string): asset is MovablePropKey =>
 	MOVABLE_PROP_ASSETS.includes(asset as MovablePropKey);
@@ -137,12 +161,13 @@ export function isNearFarmTrain(x: number, y: number): boolean {
 		FARM_TRAIN_STOP.x,
 		Math.min(x, FARM_TRAIN_ENGINE_STOP.x),
 	);
-	return Math.hypot(x - nearestX, y - FARM_TRAIN_STOP.y) <= 115;
+	return Math.hypot(x - nearestX, y - FARM_TRAIN_STOP.y) <=
+		MAX_INTERACTION_DISTANCE;
 }
 
 /** Edit these rules to redraw the 64px terrain grid. */
 export function terrainAt(column: number, row: number): TerrainKey {
-	if (row === 11) return "water";
+	if (row >= 11) return "water";
 	if (row === 10) return "shore-north";
 	if ((column * 7 + row * 5) % 19 === 0) return "grass-flowers";
 	if ((column * 3 + row * 11) % 8 === 0) return "grass-tufts";
@@ -193,6 +218,7 @@ export const propBlocking: Record<PropKey, PropBlockingRule> = {
 	daisies: "base",
 	marigolds: "base",
 	"blue-flowers": "base",
+	brewery: "rect",
 	"starter-train": "rect",
 };
 
@@ -217,3 +243,17 @@ export const props: MapProp[] = [
 	{ asset: "blue-flowers", x: 1015, y: 410, width: 50 },
 	{ asset: "daisies", x: 150, y: 475, width: 50 },
 ];
+
+/** Props bought after the starter layout; they are not part of `props`. */
+export const PURCHASABLE_PROP_TEMPLATES: Partial<
+	Record<MovablePropKey, MapProp>
+> = {
+	brewery: { asset: "brewery", x: 0, y: 0, width: 250 },
+};
+
+export function propTemplate(asset: MovablePropKey): MapProp | undefined {
+	return (
+		props.find((prop) => prop.asset === asset) ??
+		PURCHASABLE_PROP_TEMPLATES[asset]
+	);
+}

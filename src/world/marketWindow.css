@@ -405,6 +405,25 @@
 	image-rendering: pixelated;
 }
 
+.market-quantity {
+	display: flex;
+	align-items: center;
+	gap: 0.35rem;
+	font-size: 0.68rem;
+	font-weight: 700;
+}
+
+.market-quantity input {
+	width: 3.4rem;
+	padding: 0.15rem 0.25rem;
+	border: 2px solid #2b1709;
+	border-radius: 0.2rem;
+	background: #f4e6c5;
+	color: #2b1709;
+	font: inherit;
+	text-align: center;
+}
+
 .market-generic-empty {
 	min-height: 5rem;
 	border: 3px solid rgba(43, 23, 9, 0.6);
@@ -452,6 +471,50 @@
 .market-footer-hotbar .hud-hotbar {
 	background: rgba(43, 23, 9, 0.6);
 	border-color: #2b1709;
+}
+
+.market-seed-actions {
+	display: flex;
+	flex-direction: column;
+	gap: 0.3rem;
+	margin-top: 0.4rem;
+}
+
+.market-card-owned {
+	font-size: 0.65rem;
+	color: #e3d3b0;
+}
+
+.market-seed-stepper {
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	gap: 0.25rem;
+}
+
+.market-seed-stepper button {
+	padding: 0.15rem 0.4rem;
+	border: 2px solid #2b1709;
+	border-radius: 0.15rem;
+	background: #d8c39e;
+	color: #2b1709;
+	font: inherit;
+	font-size: 0.65rem;
+	font-weight: 700;
+	cursor: pointer;
+}
+
+.market-seed-stepper button:disabled {
+	opacity: 0.45;
+	cursor: not-allowed;
+}
+
+.market-qty {
+	min-width: 1.8rem;
+	text-align: center;
+	font-size: 0.75rem;
+	font-weight: 700;
+	color: #f4e8d0;
 }
 
 @media (max-width: 720px) {

@@ -11,6 +11,7 @@ import { publishEmote } from "./emoteClient";
 import { clearEmote } from "./farmerEmoteState";
 import { freezeFarmer } from "./farmerSprite";
 import { playFarmerEmote } from "./farmerEmotes";
+import { isInventoryBlockingInput } from "../inventory/inventoryStore";
 import type { InputManager } from "./InputManager";
 
 /**
@@ -58,4 +59,13 @@ export class FarmEmotes {
 			clearEmote(this.player);
 		}
 	}
+}
+
+/** Whether the scene is calm enough to open the wheel (no overlay in the way). */
+export function canOpenFarmEmotes(
+	paused: boolean,
+	fishingPaused: boolean,
+	trainParked: boolean,
+): boolean {
+	return !paused && !fishingPaused && trainParked && !isInventoryBlockingInput();
 }
