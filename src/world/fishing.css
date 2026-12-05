@@ -6,64 +6,85 @@
 	place-items: center;
 	padding: 1rem;
 	overflow: auto;
-	background: rgba(6, 16, 22, 0.78);
+	background: rgba(14, 10, 8, 0.72);
+	backdrop-filter: blur(3px);
+	image-rendering: pixelated;
 }
 
 .fish-panel {
 	display: flex;
 	flex-direction: column;
-	gap: 0.85rem;
-	width: min(34rem, 100%);
+	gap: 0.75rem;
+	width: min(35rem, 100%);
 	max-height: 100%;
 	overflow-y: auto;
-	padding: 1.25rem 1.35rem 1.4rem;
-	border: 2px solid #2f5b6e;
-	border-radius: 0.75rem;
-	background: radial-gradient(circle at 50% 0%, #17313d, #0b1a22 70%);
-	color: #dcf0f5;
-	font-size: 1rem;
-	box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+	padding: 1rem;
+	border: 4px solid #2b1709;
+	border-radius: 0.25rem;
+	background: #6e472b;
+	box-shadow:
+		inset 0 0 0 4px #9c683e,
+		inset 0 0 0 8px #4d2f18,
+		0 10px 0 rgba(0, 0, 0, 0.45);
+	color: #fff6e5;
+	font-size: 0.95rem;
 }
 
 .fish-header {
 	display: flex;
 	align-items: center;
 	flex-wrap: wrap;
-	gap: 0.7rem;
+	gap: 0.65rem;
+	padding: 0.5rem 0.65rem;
+	border: 3px solid #2b1709;
+	border-radius: 0.2rem;
+	background: linear-gradient(#8a5a34, #6e472b);
 }
 
 .fish-title {
 	margin: 0;
-	color: #7fd8e8;
-	font-size: 1.5rem;
-	letter-spacing: 0.16em;
+	color: #f0c040;
+	font-family: var(--font-display);
+	font-size: 1.25rem;
+	letter-spacing: 0.08em;
 	text-transform: uppercase;
+	text-shadow: 2px 2px 0 #2b1709;
 }
 
 .fish-balance {
+	padding: 0.25rem 0.55rem;
+	border: 3px solid #2b1709;
+	border-radius: 0.2rem;
+	background: #d8c39e;
+	color: #2b1709;
+	font-size: 0.8rem;
 	font-weight: 800;
 }
 
 .fish-luck {
 	margin-left: auto;
-	color: #9fb9c4;
-	font-size: 0.9rem;
+	color: #f5ead6;
+	font-size: 0.82rem;
+	font-weight: 700;
 }
 
 .fish-close {
-	padding: 0.35rem 0.7rem;
-	border: 1px solid rgba(220, 240, 245, 0.35);
-	border-radius: 0.25rem;
-	background: transparent;
-	color: #dcf0f5;
-	font-size: 0.8rem;
-	letter-spacing: 0.06em;
+	padding: 0.3rem 0.65rem;
+	border: 3px solid #380e0a;
+	border-radius: 0.2rem;
+	background: #8c2d24;
+	box-shadow: inset 0 2px 0 #b8463b;
+	color: #fff6e5;
+	font-family: var(--font-display);
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.05em;
 	text-transform: uppercase;
+	cursor: pointer;
 }
 
 .fish-close:hover {
-	border-color: #7fd8e8;
-	color: #7fd8e8;
+	background: #a3382d;
 }
 
 .fish-water {
@@ -74,10 +95,10 @@
 	gap: 0.75rem;
 	min-height: 8rem;
 	padding: 1rem;
-	border: 3px solid #2f5b6e;
-	border-radius: 0.6rem;
-	background: linear-gradient(#0f2a36, #0a1c26);
-	box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.8);
+	border: 4px solid #3c2412;
+	border-radius: 0.2rem;
+	background: linear-gradient(#1b4353, #112b36);
+	box-shadow: inset 0 4px 0 rgba(0, 0, 0, 0.35);
 }
 
 .fish-water-bite {
@@ -87,7 +108,7 @@
 .fish-rod-icon {
 	width: 5rem;
 	height: auto;
-	filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7));
+	image-rendering: pixelated;
 }
 
 .fish-bobber {
@@ -110,12 +131,14 @@
 
 .fish-catch-name {
 	font-weight: 800;
-	color: #ffe9a6;
+	color: #f5b82e;
+	text-shadow: 1px 1px 0 #2b1709;
 }
 
 .fish-catch-rarity {
-	color: #9fb9c4;
-	font-size: 0.8rem;
+	color: #d8c39e;
+	font-size: 0.78rem;
+	font-weight: 700;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
 }
@@ -123,8 +146,14 @@
 .fish-message {
 	margin: 0;
 	min-height: 1.3rem;
+	padding: 0.45rem 0.65rem;
+	border: 3px solid #3c2412;
+	border-radius: 0.2rem;
+	background: #d8c39e;
+	box-shadow: inset 0 3px 0 #bda57e;
+	color: #2b1709;
+	font-size: 0.85rem;
 	font-weight: 700;
-	color: #dcf0f5;
 }
 
 .fish-actions {
@@ -134,51 +163,81 @@
 }
 
 .fish-action {
-	padding: 0.5rem 0.9rem;
-	border: 1px solid rgba(220, 240, 245, 0.35);
-	border-radius: 0.3rem;
-	background: transparent;
-	color: #dcf0f5;
-	font-size: 0.95rem;
+	padding: 0.45rem 0.9rem;
+	border: 3px solid #2b1709;
+	border-radius: 0.2rem;
+	background: #8a5a34;
+	box-shadow:
+		inset 0 3px 0 #b07a4b,
+		0 3px 0 #2b1709;
+	color: #fff6e5;
+	font-family: var(--font-display);
+	font-size: 0.85rem;
+	font-weight: 700;
 	letter-spacing: 0.05em;
 	text-transform: uppercase;
+	text-shadow: 1px 1px 0 #2b1709;
+	cursor: pointer;
 }
 
 .fish-action:hover:not(:disabled) {
-	border-color: #7fd8e8;
-	color: #7fd8e8;
+	background: #9c683e;
+}
+
+.fish-action:active:not(:disabled) {
+	transform: translateY(2px);
+	box-shadow:
+		inset 0 2px 0 #b07a4b,
+		0 1px 0 #2b1709;
 }
 
 .fish-action:disabled {
-	opacity: 0.4;
+	background: #7a736b;
+	border-color: #3d3935;
+	box-shadow: none;
+	text-shadow: none;
+	opacity: 0.6;
 	cursor: not-allowed;
 }
 
 .fish-primary {
-	background: #7fd8e8;
-	border-color: #7fd8e8;
-	color: #08222b;
-	font-weight: 800;
+	background: #6b8e3d;
+	border-color: #233311;
+	box-shadow:
+		inset 0 3px 0 #8fb55b,
+		0 3px 0 #1a260c;
+	color: #ffffff;
+	text-shadow: 1px 1px 0 #233311;
 }
 
 .fish-primary:hover:not(:disabled) {
-	color: #08222b;
+	background: #7ca349;
 }
 
 .fish-reel-active {
-	border-color: #ffb703;
-	background: rgba(255, 183, 3, 0.18);
-	color: #ffb703;
+	border-color: #6e4b08;
+	background: #d49b1b;
+	box-shadow:
+		inset 0 3px 0 #fff3a1,
+		0 3px 0 #6e4b08;
+	color: #2b1709;
+	text-shadow: none;
 	animation: fish-pulse 0.6s ease infinite alternate;
 }
 
 .fish-rods {
-	color: #9fb9c4;
-	font-size: 0.85rem;
+	padding: 0.55rem 0.7rem;
+	border: 3px solid #3c2412;
+	border-radius: 0.2rem;
+	background: #d8c39e;
+	box-shadow: inset 0 3px 0 #bda57e;
+	color: #2b1709;
+	font-size: 0.82rem;
 }
 
 .fish-rods summary {
 	cursor: pointer;
+	font-weight: 800;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
 }
@@ -187,7 +246,7 @@
 .fish-creel-list {
 	display: flex;
 	flex-direction: column;
-	gap: 0.3rem;
+	gap: 0.35rem;
 	margin: 0.5rem 0 0;
 	padding: 0;
 	list-style: none;
@@ -195,38 +254,48 @@
 
 .fish-rod {
 	width: 100%;
-	padding: 0.4rem 0.6rem;
-	border: 1px solid rgba(220, 240, 245, 0.3);
-	border-radius: 0.25rem;
-	background: transparent;
-	color: #dcf0f5;
+	padding: 0.45rem 0.65rem;
+	border: 3px solid #4d2f18;
+	border-radius: 0.2rem;
+	background: #e8d7b9;
+	box-shadow: inset 0 0 0 2px #f5ead6;
+	color: #2b1709;
+	font-weight: 700;
 	text-align: left;
+	cursor: pointer;
 }
 
 .fish-rod-active {
-	border-color: #7fd8e8;
-	background: rgba(127, 216, 232, 0.15);
-	color: #7fd8e8;
+	border-color: #233311;
+	background: #6b8e3d;
+	box-shadow: inset 0 2px 0 #8fb55b;
+	color: #ffffff;
 }
 
 .fish-creel-title {
 	margin: 0;
-	font-size: 0.9rem;
-	letter-spacing: 0.12em;
+	font-size: 0.82rem;
+	font-weight: 800;
+	letter-spacing: 0.08em;
 	text-transform: uppercase;
-	color: #9fb9c4;
+	color: #2b1709;
 }
 
 .fish-creel-list li {
 	display: flex;
 	justify-content: space-between;
 	gap: 0.5rem;
+	padding: 0.3rem 0.5rem;
+	border: 2px solid #4d2f18;
+	background: #e8d7b9;
+	font-weight: 700;
 }
 
 .fish-hint {
 	margin: 0.4rem 0 0;
-	color: #7e97a1;
-	font-size: 0.8rem;
+	color: #4d2f18;
+	font-size: 0.78rem;
+	font-weight: 700;
 }
 
 @keyframes fish-shake {
@@ -249,23 +318,24 @@
 
 @keyframes fish-pulse {
 	from {
-		box-shadow: 0 0 0 rgba(255, 183, 3, 0);
+		transform: translateY(0);
 	}
 	to {
-		box-shadow: 0 0 14px rgba(255, 183, 3, 0.6);
+		transform: translateY(-1px);
 	}
 }
 
 .fish-timer {
-	height: 0.5rem;
-	border-radius: 999px;
-	background: rgba(220, 240, 245, 0.12);
+	height: 0.6rem;
+	border: 2px solid #2b1709;
+	border-radius: 0.15rem;
+	background: #4d2f18;
 	overflow: hidden;
 }
 
 .fish-timer-fill {
 	height: 100%;
-	background: linear-gradient(90deg, #7fd8e8, #ffb703);
+	background: linear-gradient(90deg, #6b8e3d, #f5b82e);
 	transition: width 0.1s linear;
 }
 
@@ -284,32 +354,36 @@
 	place-items: center;
 	width: 3rem;
 	height: 3rem;
-	border: 2px solid rgba(220, 240, 245, 0.3);
-	border-radius: 0.5rem;
-	background: rgba(8, 34, 43, 0.6);
-	color: #9fb9c4;
-	font-size: 1.6rem;
+	border: 3px solid #4d2f18;
+	border-radius: 0.2rem;
+	background: #e8d7b9;
+	box-shadow: inset 0 0 0 2px #f5ead6;
+	color: #4d2f18;
+	font-size: 1.5rem;
 	font-weight: 800;
 }
 
 .fish-arrow-done {
-	border-color: #7fd8e8;
-	background: rgba(127, 216, 232, 0.22);
-	color: #7fd8e8;
+	border-color: #233311;
+	background: #6b8e3d;
+	box-shadow: inset 0 2px 0 #8fb55b;
+	color: #ffffff;
 }
 
 .fish-arrow-current {
-	border-color: #ffb703;
-	color: #ffb703;
-	box-shadow: 0 0 12px rgba(255, 183, 3, 0.5);
+	border-color: #6e4b08;
+	background: #f5b82e;
+	box-shadow: inset 0 2px 0 #fff3a1;
+	color: #2b1709;
 }
 
 .fish-stats {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.9rem;
-	color: #9fb9c4;
-	font-size: 0.85rem;
+	color: #f5ead6;
+	font-size: 0.82rem;
+	font-weight: 700;
 }
 
 .fish-water-round {

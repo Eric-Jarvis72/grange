@@ -112,6 +112,11 @@ export function npcDialogue(stage: NpcStage): string {
 			return "I'm also after ten lettuce and ten wheat. Buy the seeds from me if you're short.";
 		case "complete":
 			return "Much obliged! Meet me at the market.";
+		case "casino_directed":
+			return "Head into the Casino up north. There's someone you ought to meet!";
+		case "poker_won":
+		case "unlocked":
+			return "That steam train is looking mighty fine on your farm, partner!";
 	}
 }
 

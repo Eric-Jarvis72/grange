@@ -36,6 +36,9 @@ defmodule Grange.NpcQuestRecord do
     row
     |> cast(attrs, [:owner, :stage, :tomatoes_sold, :lettuce_sold, :wheat_sold])
     |> validate_required([:owner, :stage])
-    |> validate_inclusion(:stage, ~w(intro tomatoes supplies complete))
+    |> validate_inclusion(
+      :stage,
+      ~w(intro tomatoes supplies complete casino_directed poker_won unlocked)
+    )
   end
 end

@@ -1,0 +1,245 @@
+/* Shared Grange pixel-art wood & parchment UI primitives
+   (see notes/Grange-UI-Art-Style-DesignGuide.md). */
+
+.grange-page {
+	min-height: 100vh;
+	background:
+		radial-gradient(
+			900px 460px at 50% -10%,
+			rgba(216, 195, 158, 0.08),
+			transparent 65%
+		),
+		#17110a;
+	color: #fff6e5;
+	image-rendering: pixelated;
+}
+
+.grange-modal-backdrop {
+	position: fixed;
+	inset: 0;
+	background: rgba(14, 10, 8, 0.65);
+	backdrop-filter: blur(3px);
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	padding: 1rem;
+	z-index: 50;
+	image-rendering: pixelated;
+	user-select: none;
+}
+
+.grange-wood-panel {
+	background: #6e472b;
+	border: 4px solid #2b1709;
+	border-radius: 0.25rem;
+	box-shadow:
+		inset 0 0 0 4px #9c683e,
+		inset 0 0 0 8px #4d2f18,
+		0 10px 0 rgba(0, 0, 0, 0.45);
+	padding: 16px;
+	color: #fff6e5;
+	image-rendering: pixelated;
+}
+
+.grange-header {
+	display: flex;
+	align-items: center;
+	gap: 0.75rem;
+	padding: 0.6rem 0.85rem;
+	background: linear-gradient(#8a5a34, #6e472b);
+	border-bottom: 4px solid #2b1709;
+}
+
+.grange-title {
+	margin: 0;
+	color: #f0c040;
+	font-family: var(--font-display);
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	text-shadow: 2px 2px 0 #2b1709;
+}
+
+.grange-parchment-well {
+	background: #d8c39e;
+	border: 4px solid #3c2412;
+	border-radius: 0.2rem;
+	box-shadow: inset 0 4px 0 #bda57e;
+	padding: 14px;
+	color: #2b1709;
+}
+
+.grange-item-card {
+	background: #e8d7b9;
+	border: 3px solid #4d2f18;
+	border-radius: 0.2rem;
+	box-shadow:
+		inset 0 0 0 2px #f5ead6,
+		0 4px 0 #3c2412;
+	padding: 10px;
+	color: #2b1709;
+}
+
+.grange-balance-badge {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35rem;
+	padding: 0.35rem 0.6rem;
+	border: 3px solid #2b1709;
+	border-radius: 0.2rem;
+	background: #d8c39e;
+	color: #2b1709;
+	font-size: 0.78rem;
+	font-weight: 700;
+	white-space: nowrap;
+}
+
+.grange-input {
+	width: 100%;
+	box-sizing: border-box;
+	padding: 0.5rem 0.7rem;
+	border: 3px solid #4d2f18;
+	border-radius: 0.2rem;
+	background: #f5ead6;
+	box-shadow: inset 0 3px 0 #d8c39e;
+	color: #2b1709;
+	font: inherit;
+	outline: none;
+}
+
+.grange-input:focus {
+	border-color: #233311;
+	box-shadow:
+		inset 0 3px 0 #d8c39e,
+		0 0 0 2px #8fb55b;
+}
+
+.grange-btn {
+	background: #6b8e3d;
+	color: #ffffff;
+	border: 3px solid #233311;
+	border-radius: 0.2rem;
+	box-shadow:
+		inset 0 3px 0 #8fb55b,
+		0 3px 0 #1a260c;
+	padding: 6px 12px;
+	font-family: var(--font-display);
+	font-weight: 700;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	text-shadow: 1px 1px 0 #233311;
+	cursor: pointer;
+}
+
+.grange-btn:hover:not(:disabled) {
+	background: #7ca349;
+}
+
+.grange-btn:active:not(:disabled) {
+	transform: translateY(2px);
+	box-shadow:
+		inset 0 2px 0 #8fb55b,
+		0 1px 0 #1a260c;
+}
+
+.grange-btn:disabled {
+	background: #7a736b;
+	border-color: #3d3935;
+	box-shadow: none;
+	text-shadow: none;
+	opacity: 0.6;
+	cursor: not-allowed;
+}
+
+.grange-btn-wood {
+	background: #8a5a34;
+	color: #fff6e5;
+	border: 3px solid #2b1709;
+	border-radius: 0.2rem;
+	box-shadow:
+		inset 0 3px 0 #b07a4b,
+		0 3px 0 #2b1709;
+	padding: 6px 12px;
+	font-family: var(--font-display);
+	font-weight: 700;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	text-shadow: 1px 1px 0 #2b1709;
+	cursor: pointer;
+}
+
+.grange-btn-wood:hover:not(:disabled) {
+	background: #9c683e;
+}
+
+.grange-btn-wood:active:not(:disabled) {
+	transform: translateY(2px);
+	box-shadow:
+		inset 0 2px 0 #b07a4b,
+		0 1px 0 #2b1709;
+}
+
+.grange-btn-wood:disabled {
+	background: #7a736b;
+	border-color: #3d3935;
+	box-shadow: none;
+	text-shadow: none;
+	opacity: 0.6;
+	cursor: not-allowed;
+}
+
+.grange-btn-danger {
+	background: #8c2d24;
+	color: #fff6e5;
+	border: 3px solid #380e0a;
+	border-radius: 0.2rem;
+	box-shadow:
+		inset 0 3px 0 #b8463b,
+		0 3px 0 #380e0a;
+	padding: 6px 12px;
+	font-family: var(--font-display);
+	font-weight: 700;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	text-shadow: 1px 1px 0 #380e0a;
+	cursor: pointer;
+}
+
+.grange-btn-danger:hover:not(:disabled) {
+	background: #a3382d;
+}
+
+.grange-btn-danger:active:not(:disabled) {
+	transform: translateY(2px);
+	box-shadow:
+		inset 0 2px 0 #b8463b,
+		0 1px 0 #380e0a;
+}
+
+.grange-btn-danger:disabled {
+	background: #7a736b;
+	border-color: #3d3935;
+	box-shadow: none;
+	text-shadow: none;
+	opacity: 0.6;
+	cursor: not-allowed;
+}
+
+.grange-close {
+	width: 1.9rem;
+	height: 1.9rem;
+	border: 3px solid #2b1709;
+	border-radius: 0.2rem;
+	background: #8c2d24;
+	color: #fff6e5;
+	font: inherit;
+	font-size: 1.05rem;
+	font-weight: 700;
+	line-height: 1;
+	cursor: pointer;
+	box-shadow: inset 0 2px 0 #b8463b;
+}
+
+.grange-close:hover {
+	background: #a3382d;
+}

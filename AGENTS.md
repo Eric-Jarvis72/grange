@@ -30,7 +30,8 @@ something new.
    `shared/` is shared across the frontend, **not** importable by Elixir.
 5. **Never commit generated or secret files.** No `.env`, SQLite files,
    `backend/priv/static`, `node_modules`, logs, or build output.
-   `scripts/repo-sanity.mjs` enforces this.
+   `scripts/repo-sanity.mjs` enforces this. The one size exception is `.mp4`
+   assets, which may be up to 50 MB; every other file stays under 1 MB.
 6. **Do not rename or remove `data-testid` values casually.** Playwright relies
    on them heavily. Add new ones when adding UI.
 7. **Do not edit old migrations.** Add a new timestamped migration; migrations
@@ -200,6 +201,11 @@ Production / e2e
   - `/dashboard` → `RequireAuth` + `Dashboard` (lobby: players, farms, visit)
 - `RequireAuth` resolves the session before rendering, and redirects to `/` if
   unauthenticated.
+- A successful **registration** keeps the page on `/login` with a "check your
+  email" notice. The emailed link opens `/verify?token=…`; verifying signs the
+  account in and shows `AccountCreatedDialog` (a canvas-keyed clip from
+  `public/assets/video/account-created.mp4`), and only **Continue** enters the
+  new account's farm at `/world`. Signing in still goes straight to `/`.
 - `useSession` calls `fetchMe()` once and returns `{ready, signedIn}`.
 
 ### 5.3 Backend supervision tree
@@ -550,8 +556,9 @@ single-use token machinery backs both email verification and password reset.
   token is a GitHub secret written to `~/grange.env` by `deploy/deploy.sh`.
   Links use `:app_url` (`APP_URL`, else `https://<PHX_HOST>`).
 - Client flow: `/login` registers then shows a "check your email" notice; the
-  emailed link opens `/verify?token=…`. `/forgot` requests a reset and
-  `/reset?token=…` sets a new password.
+  emailed link opens `/verify?token=…`, which signs the account in and shows
+  the Account Created celebration before Continue opens `/world`. `/forgot`
+  requests a reset and `/reset?token=…` sets a new password.
 - e2e read the links back through the dev-only `GET /api/auth/mailbox` route
   (console mailer) via helpers in `e2e/support/auth.ts`; `playwright.config.ts`
   pins `GRANGE_MAILER=console` so a developer's real `.env` doesn't force
@@ -1123,8 +1130,8 @@ quest state rides on the `farm:<owner>` join reply as `npc`, and visitors get
   his thanks gets its own client-only screen (dismissed with Esc, ×, or "Got
   it") before the lettuce/wheat menu appears.
 - Stage `supplies`: he wants ten lettuce and ten wheat, sold one batch at a
-  time, and sells repeatable ten-seed bundles at market price (40 GC lettuce,
-  20 GC wheat). Both hand-ins advance to `complete`.
+  time, and sells repeatable ten-seed bundles at market price (60 GC lettuce,
+  30 GC wheat). Both hand-ins advance to `complete`.
 - Stage `complete`: he delivers the "meet me at the market" line and the
   rectangle disappears. There is no marketplace cameo yet.
 
@@ -1345,8 +1352,10 @@ reason (the repo already has one for a deliberate hook dependency).
   Tests do **not** reset the server themselves: they register a unique account
   (`uniqueName`) instead, which is what lets the suite run in parallel.
 - Use `registerFast` (auth API + `goto`) unless the test is about the login
-  form itself; only `auth.spec.ts` drives the UI registration flow
-  (`registerAccount` / `register`).
+  form itself; only `auth.spec.ts` and `email.spec.ts` drive the UI
+  registration flow (`registerAccount` / `register`). Those helpers verify the
+  emailed link, dismiss the Account Created dialog, and wait for the new farm
+  at `/world`.
 - **Deep-link into the scene under test.** `registerFast(page, name, { area:
   "casino" })` boots `/world?area=casino` instead of walking there. The real
   navigation loop is covered once, in `journey.spec.ts`; feature specs should

@@ -1,6 +1,10 @@
 import { create } from "zustand";
 import type { AuthUser } from "../shared/auth";
-import { type DayPhase, dayPhaseNow, type WorldTime } from "../shared/mechanics";
+import {
+	type DayPhase,
+	dayPhaseNow,
+	type WorldTime,
+} from "../shared/mechanics";
 import type {
 	ActiveFarm,
 	FarmSummary,

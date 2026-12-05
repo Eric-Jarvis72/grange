@@ -1,10 +1,132 @@
-.bank-overlay { position: absolute; inset: 0; z-index: 55; display: grid; place-items: center; background: #22170c99; }
-.bank-window { position: relative; width: min(360px, calc(100vw - 32px)); padding: 20px; border: 3px solid #79502a; border-radius: 12px; background: #f3dfb8; color: #382616; text-align: center; box-shadow: 0 16px 36px #140c0888; }
-.bank-window img { height: 90px; max-width: 110px; object-fit: contain; image-rendering: pixelated; }
-.bank-window h2 { margin: 4px 0 10px; }
-.bank-interest { margin: 2px 0 10px; font-size: .9em; }
-.bank-window label { display: block; }
-.bank-window input { width: 100%; padding: 8px; margin: 6px 0 10px; box-sizing: border-box; }
-.bank-window button:not(.bank-close) { padding: 8px 14px; margin: 4px; border: 2px solid #79502a; border-radius: 6px; background: #abc36c; font-weight: bold; cursor: pointer; }
-.bank-window button:disabled { opacity: .55; cursor: not-allowed; }
-.bank-close { position: absolute; top: 5px; right: 9px; border: 0; background: transparent; font-size: 1.6rem; cursor: pointer; }
+.bank-overlay {
+	position: absolute;
+	inset: 0;
+	z-index: 55;
+	display: grid;
+	place-items: center;
+	padding: 1rem;
+	background: rgba(14, 10, 8, 0.72);
+	backdrop-filter: blur(3px);
+	image-rendering: pixelated;
+}
+
+.bank-window {
+	position: relative;
+	width: min(24rem, calc(100vw - 32px));
+	padding: 1.25rem;
+	border: 4px solid #2b1709;
+	border-radius: 0.25rem;
+	background: #6e472b;
+	box-shadow:
+		inset 0 0 0 4px #9c683e,
+		inset 0 0 0 8px #4d2f18,
+		0 10px 0 rgba(0, 0, 0, 0.45);
+	color: #fff6e5;
+	text-align: center;
+}
+.bank-window img {
+	height: 90px;
+	max-width: 110px;
+	object-fit: contain;
+	image-rendering: pixelated;
+}
+
+.bank-window h2 {
+	margin: 6px 0 10px;
+	color: #f0c040;
+	font-family: var(--font-display);
+	font-size: 1.3rem;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	text-shadow: 2px 2px 0 #2b1709;
+}
+
+.bank-window p {
+	margin: 6px 0;
+	font-weight: 700;
+}
+
+.bank-interest {
+	margin: 4px 0 12px;
+	padding: 0.35rem 0.6rem;
+	border: 3px solid #3c2412;
+	border-radius: 0.2rem;
+	background: #d8c39e;
+	box-shadow: inset 0 3px 0 #bda57e;
+	color: #2b1709;
+	font-size: 0.82rem;
+	font-weight: 700;
+}
+
+.bank-window label {
+	display: block;
+	font-size: 0.78rem;
+	font-weight: 700;
+	text-transform: uppercase;
+	letter-spacing: 0.05em;
+	color: #f5ead6;
+}
+
+.bank-window input {
+	width: 100%;
+	padding: 8px;
+	margin: 6px 0 12px;
+	box-sizing: border-box;
+	border: 3px solid #4d2f18;
+	border-radius: 0.2rem;
+	background: #f5ead6;
+	box-shadow: inset 0 2px 0 #d8c39e;
+	color: #2b1709;
+	font-weight: 700;
+}
+
+.bank-window button:not(.bank-close) {
+	padding: 8px 14px;
+	margin: 4px;
+	border: 3px solid #233311;
+	border-radius: 0.2rem;
+	background: #6b8e3d;
+	box-shadow:
+		inset 0 3px 0 #8fb55b,
+		0 3px 0 #1a260c;
+	color: #ffffff;
+	font-family: var(--font-display);
+	font-weight: 700;
+	text-transform: uppercase;
+	text-shadow: 1px 1px 0 #233311;
+	cursor: pointer;
+}
+
+.bank-window button:not(.bank-close):hover:not(:disabled) {
+	background: #7ca349;
+}
+
+.bank-window button:disabled {
+	background: #7a736b;
+	border-color: #3d3935;
+	box-shadow: none;
+	text-shadow: none;
+	opacity: 0.6;
+	cursor: not-allowed;
+}
+
+.bank-close {
+	position: absolute;
+	top: 10px;
+	right: 10px;
+	width: 1.9rem;
+	height: 1.9rem;
+	border: 3px solid #380e0a;
+	border-radius: 0.2rem;
+	background: #8c2d24;
+	box-shadow: inset 0 2px 0 #b8463b;
+	color: #fff6e5;
+	font-size: 1.15rem;
+	font-weight: 700;
+	line-height: 1;
+	cursor: pointer;
+}
+
+.bank-close:hover {
+	background: #a3382d;
+}

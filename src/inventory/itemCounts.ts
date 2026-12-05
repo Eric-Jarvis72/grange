@@ -30,16 +30,16 @@ export function reconcileItemCount(
 	const slots = areas.flat().filter((slot) => slot.itemId === itemId);
 	const current = slots.reduce((total, slot) => total + slot.count, 0);
 
-	if (desired === current) {
-		return { grid: nextGrid, hotbar: nextHotbar };
-	}
-
 	if (desired === 0) {
 		for (const list of areas) {
 			for (let index = 0; index < list.length; index += 1) {
 				if (list[index].itemId === itemId) list[index] = empty();
 			}
 		}
+		return { grid: nextGrid, hotbar: nextHotbar };
+	}
+
+	if (desired === current) {
 		return { grid: nextGrid, hotbar: nextHotbar };
 	}
 

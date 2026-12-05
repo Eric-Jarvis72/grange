@@ -7,6 +7,7 @@ import {
 	registerFast,
 	rideTrain,
 	uniqueName,
+	unlockTrain,
 	useDoor,
 	waitForTrainStop,
 	waitForWorld,
@@ -120,7 +121,7 @@ test("the market stalls open their buy and sell views", async ({ page }) => {
 		"Tomato Seeds",
 	);
 	await expect(page.getByTestId("market-price-tomato-seed")).toContainText(
-		"8 GC",
+		"12 GC",
 	);
 	await expect(page.getByTestId("market-inventory-grid")).toBeVisible();
 	// The numeric hotbar stays docked while the shop is open.
@@ -131,7 +132,7 @@ test("the market stalls open their buy and sell views", async ({ page }) => {
 	await expect(page.getByTestId("farm-balance")).toContainText("100");
 
 	await page.getByTestId("market-buy-tomato-seed").click();
-	await expect(page.getByTestId("farm-balance")).toContainText("92");
+	await expect(page.getByTestId("farm-balance")).toContainText("88");
 	// Seeds land in the tomato seed stack in the hotbar.
 	await expect(page.getByTestId("slot-hotbar-1")).toHaveAttribute(
 		"data-count",
@@ -202,6 +203,7 @@ test("the farm map is closed to visitors without a session", async ({
 
 test("selling a harvested tomato credits the wallet", async ({ page }) => {
 	await registerFast(page, uniqueName("Trader"));
+	await unlockTrain(page);
 	await expect(page).toHaveURL(/\/world$/);
 	await expect(page.getByTestId("farm-hud")).toBeVisible();
 
@@ -265,7 +267,7 @@ test("selling a harvested tomato credits the wallet", async ({ page }) => {
 	await expect(page.getByTestId("market-stock-tomato")).toContainText(
 		"STOCK: 0",
 	);
-	await expect(page.getByTestId("farm-balance")).toContainText("105");
+	await expect(page.getByTestId("farm-balance")).toContainText("115");
 	await expect(page.getByTestId("market-sell-tomato")).toBeDisabled();
 	await expect(page.getByTestId("market-sellall-tomato")).toBeDisabled();
 	// Selling also clears it from the local inventory, so it can't linger.

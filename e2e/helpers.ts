@@ -17,6 +17,7 @@ export {
 	TEST_PASSWORD,
 	tokenFrom,
 	uniqueName,
+	unlockTrain,
 	waitForWorld,
 	worldUrl,
 } from "./support/auth";

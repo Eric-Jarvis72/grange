@@ -6,48 +6,66 @@
 	place-items: center;
 	padding: 1rem;
 	overflow: auto;
-	background: rgba(12, 8, 5, 0.72);
+	background: rgba(14, 10, 8, 0.72);
+	backdrop-filter: blur(3px);
+	image-rendering: pixelated;
 }
 
 .rl-panel {
 	display: flex;
 	flex-direction: column;
-	gap: 0.8rem;
+	gap: 0.75rem;
 	width: min(78rem, 100%);
 	max-height: 100%;
 	overflow-y: auto;
-	padding: 1.25rem 1.35rem 1.4rem;
-	border: 2px solid #6e4b27;
-	border-radius: 0.6rem;
-	background: rgba(38, 28, 20, 0.98);
-	color: #f3e7d0;
-	font-size: 1rem;
-	box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+	padding: 1rem;
+	border: 4px solid #2b1709;
+	border-radius: 0.25rem;
+	background: #6e472b;
+	box-shadow:
+		inset 0 0 0 4px #9c683e,
+		inset 0 0 0 8px #4d2f18,
+		0 10px 0 rgba(0, 0, 0, 0.45);
+	color: #fff6e5;
+	font-size: 0.95rem;
 }
 
 .rl-header {
 	display: flex;
 	align-items: center;
 	flex-wrap: wrap;
-	gap: 0.8rem;
+	gap: 0.75rem;
+	padding: 0.5rem 0.65rem;
+	border: 3px solid #2b1709;
+	border-radius: 0.2rem;
+	background: linear-gradient(#8a5a34, #6e472b);
 }
 
 .rl-title {
 	margin: 0;
-	color: #a7c957;
-	font-size: 1.5rem;
+	color: #f0c040;
+	font-family: var(--font-display);
+	font-size: 1.25rem;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
+	text-shadow: 2px 2px 0 #2b1709;
 }
 
 .rl-balance {
-	font-weight: 700;
+	padding: 0.25rem 0.55rem;
+	border: 3px solid #2b1709;
+	border-radius: 0.2rem;
+	background: #d8c39e;
+	color: #2b1709;
+	font-size: 0.8rem;
+	font-weight: 800;
 }
 
 .rl-staked,
 .rl-available {
-	color: #b9a98d;
-	font-size: 0.9rem;
+	color: #f5ead6;
+	font-size: 0.82rem;
+	font-weight: 700;
 }
 
 .rl-tray {
@@ -56,30 +74,37 @@
 	width: 2.8rem;
 	height: 2.8rem;
 	place-items: center;
-	border: 2px dashed rgba(38, 28, 20, 0.55);
+	border: 2px dashed rgba(43, 23, 9, 0.65);
 	border-radius: 50%;
 	background: radial-gradient(circle at 35% 30%, #f6e7c1, #c9a227 60%, #8a6d14);
-	color: #261c14;
+	color: #2b1709;
 	font-weight: 800;
 }
 
 .rl-close {
-	padding: 0.35rem 0.7rem;
-	border: 1px solid rgba(243, 231, 208, 0.35);
-	border-radius: 0.25rem;
-	color: #f3e7d0;
-	font-size: 0.8rem;
-	letter-spacing: 0.06em;
+	padding: 0.3rem 0.65rem;
+	border: 3px solid #380e0a;
+	border-radius: 0.2rem;
+	background: #8c2d24;
+	box-shadow: inset 0 2px 0 #b8463b;
+	color: #fff6e5;
+	font-family: var(--font-display);
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.05em;
 	text-transform: uppercase;
+	cursor: pointer;
 }
 
 .rl-close:hover:not(:disabled) {
-	border-color: #a7c957;
-	color: #a7c957;
+	background: #a3382d;
 }
 
 .rl-close:disabled {
-	opacity: 0.4;
+	background: #7a736b;
+	border-color: #3d3935;
+	box-shadow: none;
+	opacity: 0.5;
 	cursor: not-allowed;
 }
 
@@ -147,26 +172,42 @@
 
 .rl-result {
 	min-height: 1.7rem;
-	font-size: 1.4rem;
+	color: #f5b82e;
+	font-size: 1.3rem;
 	font-weight: 800;
 	letter-spacing: 0.05em;
+	text-shadow: 2px 2px 0 #2b1709;
 }
 
 .rl-spin {
 	width: 100%;
-	padding: 0.8rem;
-	border: none;
-	border-radius: 0.4rem;
-	background: #a7c957;
-	color: #261c14;
-	font-size: 1.05rem;
+	padding: 0.7rem;
+	border: 3px solid #233311;
+	border-radius: 0.2rem;
+	background: #6b8e3d;
+	box-shadow:
+		inset 0 3px 0 #8fb55b,
+		0 3px 0 #1a260c;
+	color: #ffffff;
+	font-family: var(--font-display);
+	font-size: 1rem;
 	font-weight: 800;
 	letter-spacing: 0.08em;
 	text-transform: uppercase;
+	text-shadow: 1px 1px 0 #233311;
+	cursor: pointer;
+}
+
+.rl-spin:hover:not(:disabled) {
+	background: #7ca349;
 }
 
 .rl-spin:disabled {
-	opacity: 0.4;
+	background: #7a736b;
+	border-color: #3d3935;
+	box-shadow: none;
+	text-shadow: none;
+	opacity: 0.6;
 	cursor: not-allowed;
 }
 
@@ -182,9 +223,10 @@
 	position: relative;
 	width: 100%;
 	aspect-ratio: 3 / 1;
-	border: 4px solid #4a2f1a;
-	border-radius: 0.5rem;
+	border: 4px solid #3c2412;
+	border-radius: 0.2rem;
 	background: #0b4d2c;
+	box-shadow: inset 0 4px 0 rgba(0, 0, 0, 0.3);
 }
 
 .rl-felt-svg {
@@ -287,8 +329,14 @@
 .rl-message {
 	margin: 0;
 	min-height: 1.3rem;
+	padding: 0.45rem 0.65rem;
+	border: 3px solid #3c2412;
+	border-radius: 0.2rem;
+	background: #d8c39e;
+	box-shadow: inset 0 3px 0 #bda57e;
+	color: #2b1709;
+	font-size: 0.85rem;
 	font-weight: 700;
-	color: #f3e7d0;
 }
 
 .rl-actions,
@@ -297,45 +345,67 @@
 	gap: 0.55rem;
 }
 
-.rl-action {
-	padding: 0.5rem 0.9rem;
-	border: 1px solid rgba(243, 231, 208, 0.35);
-	border-radius: 0.3rem;
-	background: transparent;
-	color: #f3e7d0;
-	font-size: 0.95rem;
+.rl-action,
+.rl-chip-button {
+	padding: 0.45rem 0.85rem;
+	border: 3px solid #2b1709;
+	border-radius: 0.2rem;
+	background: #8a5a34;
+	box-shadow:
+		inset 0 3px 0 #b07a4b,
+		0 3px 0 #2b1709;
+	color: #fff6e5;
+	font-family: var(--font-display);
+	font-size: 0.85rem;
+	font-weight: 700;
 	letter-spacing: 0.05em;
 	text-transform: uppercase;
+	text-shadow: 1px 1px 0 #2b1709;
+	cursor: pointer;
 }
 
-.rl-action:hover:not(:disabled) {
-	border-color: #a7c957;
-	color: #a7c957;
+.rl-action:hover:not(:disabled),
+.rl-chip-button:hover:not(:disabled) {
+	background: #9c683e;
 }
 
-.rl-action:disabled {
-	opacity: 0.4;
+.rl-action:disabled,
+.rl-chip-button:disabled {
+	background: #7a736b;
+	border-color: #3d3935;
+	box-shadow: none;
+	text-shadow: none;
+	opacity: 0.6;
 	cursor: not-allowed;
 }
 
 .rl-primary {
-	background: #a7c957;
-	border-color: #a7c957;
-	color: #261c14;
-	font-weight: 700;
+	background: #6b8e3d;
+	border-color: #233311;
+	box-shadow:
+		inset 0 3px 0 #8fb55b,
+		0 3px 0 #1a260c;
+	color: #ffffff;
+	text-shadow: 1px 1px 0 #233311;
 }
 
 .rl-primary:hover:not(:disabled) {
-	color: #261c14;
+	background: #7ca349;
 }
 
 .rl-legend {
-	color: #b9a98d;
-	font-size: 0.85rem;
+	padding: 0.5rem 0.65rem;
+	border: 3px solid #3c2412;
+	border-radius: 0.2rem;
+	background: #d8c39e;
+	box-shadow: inset 0 3px 0 #bda57e;
+	color: #2b1709;
+	font-size: 0.82rem;
 }
 
 .rl-legend summary {
 	cursor: pointer;
+	font-weight: 800;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
 }
@@ -343,8 +413,8 @@
 .rl-legend ul {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
-	gap: 0.15rem 1rem;
-	margin: 0.4rem 0 0;
+	gap: 0.2rem 1rem;
+	margin: 0.45rem 0 0;
 	padding: 0;
 	list-style: none;
 }
@@ -353,6 +423,7 @@
 	display: flex;
 	justify-content: space-between;
 	gap: 0.5rem;
+	font-weight: 700;
 }
 
 .rl-dialog-backdrop {
@@ -361,7 +432,8 @@
 	z-index: 60;
 	display: grid;
 	place-items: center;
-	background: rgba(0, 0, 0, 0.5);
+	padding: 1rem;
+	background: rgba(14, 10, 8, 0.72);
 }
 
 .rl-dialog {
@@ -369,24 +441,31 @@
 	flex-direction: column;
 	gap: 0.7rem;
 	width: min(24rem, 100%);
-	padding: 1.25rem;
-	border: 2px solid #6e4b27;
-	border-radius: 0.5rem;
-	background: #261c14;
-	color: #f3e7d0;
-	font-size: 1rem;
+	padding: 1.15rem;
+	border: 4px solid #2b1709;
+	border-radius: 0.25rem;
+	background: #6e472b;
+	box-shadow:
+		inset 0 0 0 4px #9c683e,
+		inset 0 0 0 8px #4d2f18,
+		0 10px 0 rgba(0, 0, 0, 0.45);
+	color: #fff6e5;
+	font-size: 0.95rem;
 }
 
 .rl-dialog h3 {
 	margin: 0;
-	color: #a7c957;
-	font-size: 1.25rem;
+	color: #f0c040;
+	font-family: var(--font-display);
+	font-size: 1.15rem;
+	text-transform: uppercase;
+	text-shadow: 2px 2px 0 #2b1709;
 }
 
 .rl-dialog-hint {
 	margin: 0;
-	color: #b9a98d;
-	font-size: 0.9rem;
+	color: #f5ead6;
+	font-size: 0.85rem;
 }
 
 .rl-dialog-chips {
@@ -395,31 +474,13 @@
 	gap: 0.45rem;
 }
 
-.rl-chip-button {
-	padding: 0.45rem 0.75rem;
-	border: 1px solid rgba(243, 231, 208, 0.35);
-	border-radius: 0.3rem;
-	background: transparent;
-	color: #f3e7d0;
-	font-size: 0.95rem;
-}
-
-.rl-chip-button:hover:not(:disabled) {
-	border-color: #a7c957;
-	color: #a7c957;
-}
-
-.rl-chip-button:disabled {
-	opacity: 0.4;
-	cursor: not-allowed;
-}
-
 .rl-amount-field {
 	display: flex;
 	align-items: center;
 	gap: 0.4rem;
-	color: #b9a98d;
-	font-size: 0.85rem;
+	color: #f5ead6;
+	font-size: 0.8rem;
+	font-weight: 700;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
 }
@@ -427,14 +488,17 @@
 .rl-amount-field input {
 	width: 7rem;
 	padding: 0.4rem 0.5rem;
-	border: 1px solid rgba(243, 231, 208, 0.35);
-	border-radius: 0.3rem;
-	background: rgba(20, 14, 10, 0.8);
-	color: #f3e7d0;
-	font-size: 1rem;
+	border: 3px solid #4d2f18;
+	border-radius: 0.2rem;
+	background: #f5ead6;
+	box-shadow: inset 0 2px 0 #d8c39e;
+	color: #2b1709;
+	font-size: 0.95rem;
+	font-weight: 700;
 }
 
 .rl-error {
-	color: #ff9d8a;
-	font-size: 0.9rem;
+	color: #ffb4a6;
+	font-size: 0.85rem;
+	font-weight: 700;
 }

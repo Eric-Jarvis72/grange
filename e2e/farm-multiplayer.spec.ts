@@ -10,6 +10,7 @@ import {
 	TRAVEL_TIMEOUT,
 	multiplayerTest as test,
 	uniqueName,
+	unlockTrain,
 	waitForFarmPeer,
 	waitForWorld,
 	walkUntilPrompt,
@@ -28,6 +29,7 @@ test("farmhouse settings control visitors and farm presence", async ({
 	const guestName = uniqueName("Guest");
 
 	await registerFast(owner, ownerName);
+	await unlockTrain(owner);
 
 	// The owner opens the farmhouse menu by standing beside the house.
 	await walkUntilPrompt(owner, ["a", "w"], "enter the farmhouse", 20_000);
@@ -46,6 +48,7 @@ test("farmhouse settings control visitors and farm presence", async ({
 
 	// The guest finds the now-public farm in the train menu.
 	await registerFast(guest, guestName);
+	await unlockTrain(guest);
 	await walkUntilPrompt(guest, ["d"], "board the train", TRAVEL_TIMEOUT);
 	await rideTrain(guest, `farm-${ownerName}`);
 	await expect(guest).toHaveURL(new RegExp(`/farms/${ownerName}$`), {

@@ -38,6 +38,7 @@ export interface FarmAck extends Ack {
 /** Reply to a successful farm action, carrying authoritative seed state. */
 export interface FarmActionAck extends Ack {
 	seeds?: Record<string, number>;
+	farm?: ActiveFarm;
 	npc?: NpcQuestStatus;
 	balance?: number;
 }

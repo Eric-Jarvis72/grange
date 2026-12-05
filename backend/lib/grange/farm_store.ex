@@ -89,6 +89,7 @@ defmodule Grange.FarmStore do
           land_level: farm.land_level,
           is_public: farm.is_public,
           visitor_edit: farm.visitor_edit,
+          has_train: farm.has_train,
           prop_overrides: FarmProps.overrides(owner),
           prop_inventory: FarmProps.inventory(owner),
           brewery: Brewing.status(owner),
@@ -265,8 +266,8 @@ defmodule Grange.FarmStore do
   defp mutate(owner, _actor, :place_animal, x, y, opts),
     do: FarmAnimals.place(owner, opts[:animal], x, y)
 
-  defp mutate(owner, _actor, :remove_animal, x, y, _opts),
-    do: FarmAnimals.pickup(owner, x, y)
+  defp mutate(owner, _actor, :remove_animal, x, y, opts),
+    do: FarmAnimals.pickup(owner, x, y, opts[:animal_id])
 
   defp mutate(owner, _actor, kind, x, y, _opts)
        when kind in [:place_sprinkler, :remove_sprinkler],

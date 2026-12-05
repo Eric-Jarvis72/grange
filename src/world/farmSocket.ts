@@ -26,6 +26,7 @@ import {
 import { attachFarmPresence, resetFarmPresence } from "./farmPresence";
 import { bindFarmChat, unbindFarmChat } from "../chat/chatClient";
 import { useNpcStore } from "./npcStore";
+import { pushAnimalPosition, receiveAnimalInventory, receiveAnimalPosition } from "./animalPosition";
 
 let farmChannel: Channel | null = null;
 let farmOwner: string | null = null;
@@ -67,6 +68,10 @@ export function emitVisitFarm(
 	channel.on("farmUpdate", (payload: unknown) => {
 		const { farm } = payload as { farm: ActiveFarm };
 		applyFarm(farm);
+	});
+
+	channel.on("animalPosition", (position) => {
+		if (farmChannel === channel) receiveAnimalPosition(position);
 	});
 
 	channel.on("sleepVote", (payload: unknown) => {
@@ -181,6 +186,15 @@ export function emitUpdateFarmSettings(
 		.receive("timeout", () => cb?.({ ok: false, error: "Timed out" }));
 }
 
+export function saveAnimalPosition(
+	id: number, from: { x: number; y: number }, to: { x: number; y: number },
+	done: (saved: boolean) => void,
+): void {
+	const channel = farmChannel;
+	if (!channel || farmPresencePaused) done(false);
+	else pushAnimalPosition(channel, id, from, to, () => farmChannel === channel, done);
+}
+
 export function emitFarmAction(
 	owner: string,
 	action: FarmAction,
@@ -195,9 +209,9 @@ export function emitFarmAction(
 	channel
 		.push("farmAction", { action })
 		.receive("ok", (payload: unknown) => {
-			const data = (payload ?? {}) as {
-				seeds?: Record<string, number>;
-			};
+			const data = (payload ?? {}) as Pick<Partial<ActiveFarm>, "animals"> & { seeds?: Record<string, number> };
+			if (data.animals && farmChannel === channel && action.kind.endsWith("_animal"))
+				receiveAnimalInventory(owner, data.animals);
 			cb?.({ ok: true, ...data });
 		})
 		.receive("error", (payload: unknown) => {

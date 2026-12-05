@@ -7,6 +7,18 @@ beforeEach(() => {
 });
 
 describe("inventory slots", () => {
+	it("clears both depleted stacks and zero-count livestock placeholders", () => {
+		const store = useInventoryStore.getState();
+		store.setItemCount("pig", 1);
+		store.setItemCount("pig", 0);
+		const { grid } = useInventoryStore.getState();
+		useInventoryStore.setState({
+			grid: grid.map((slot, index) => index === 0 ? { itemId: "pig", count: 0 } : slot),
+		});
+		store.setItemCount("pig", 0);
+		expect(useInventoryStore.getState().grid[0]).toEqual({ itemId: null, count: 0 });
+		expect(useInventoryStore.getState().hotbar.some((slot) => slot.itemId === "pig")).toBe(false);
+	});
 	it("starts with tools and a small seed pouch, no crops", () => {
 		const { hotbar, grid } = useInventoryStore.getState();
 		expect(hotbar).toHaveLength(10);

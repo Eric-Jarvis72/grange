@@ -14,6 +14,7 @@ defmodule GrangeWeb.FarmChannelCatalystTest do
   end
 
   defp join_farm(username, owner) do
+    full_farm(username)
     user = Helper.register_user(username)
 
     socket(GrangeWeb.UserSocket, user.id, %{user: user})

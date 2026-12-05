@@ -10,6 +10,7 @@ import {
 	registerFast,
 	tapFarmTile,
 	uniqueName,
+	unlockTrain,
 	waitForWorld,
 	walkUntilPrompt,
 	worldPoint,
@@ -208,8 +209,9 @@ test("a fence reaches the southern world border under the HUD", async ({
 	await movePlayerNear(page, 800, 660, 24, { reach: 24, timeout: 30_000 });
 	await page.keyboard.press("6");
 	await clickWorld(page, 12 * TILE_SIZE, 10 * TILE_SIZE);
-	await expect(page.getByTestId("hotbar").getByTestId("slot-hotbar-5"))
-		.toHaveAttribute("data-count", "19");
+	await expect(
+		page.getByTestId("hotbar").getByTestId("slot-hotbar-5"),
+	).toHaveAttribute("data-count", "19");
 });
 
 test("fence placement previews on hold and commits only on a valid release", async ({
@@ -327,6 +329,7 @@ test("a visitor sees another farm read-only but can toggle its gates", async ({
 	test.setTimeout(150_000);
 	const owner = uniqueName("Owner");
 	await registerFast(page, owner);
+	await unlockTrain(page);
 	await page.keyboard.press("5");
 	await clickFarmTile(page, 8, 8);
 	await expect(page.getByTestId("slot-hotbar-4")).toHaveAttribute(
@@ -348,6 +351,7 @@ test("a visitor sees another farm read-only but can toggle its gates", async ({
 	await page.waitForURL("**/");
 
 	await registerFast(page, uniqueName("Visitor"));
+	await unlockTrain(page);
 	await page.goto(`/farms/${encodeURIComponent(owner)}`);
 
 	await expect(page.locator("canvas[aria-label^='Farm map']")).toBeVisible();

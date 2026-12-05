@@ -4,8 +4,13 @@
 
 .pk-pot {
 	margin-left: auto;
-	font-weight: 700;
-	color: #ffd479;
+	padding: 0.25rem 0.55rem;
+	border: 3px solid #6e4b08;
+	border-radius: 0.2rem;
+	background: #f5b82e;
+	color: #2b1709;
+	font-size: 0.8rem;
+	font-weight: 800;
 }
 
 .poker-community {
@@ -16,20 +21,20 @@
 	gap: 0.5rem;
 	min-height: calc(var(--bj-card) * 1.4 + 1rem);
 	padding: 0.5rem;
-	border: 1px solid rgba(58, 44, 30, 0.55);
-	border-radius: 0.375rem;
-	background: rgba(20, 14, 10, 0.6);
+	border: 3px solid #3c2412;
+	border-radius: 0.2rem;
+	background: rgba(18, 42, 26, 0.88);
 }
 
 .poker-slot {
 	flex: 0 0 auto;
 	width: var(--bj-card);
 	aspect-ratio: 5 / 7;
-	border: 1px dashed rgba(243, 231, 208, 0.2);
-	border-radius: 0.3rem;
+	border: 2px dashed rgba(216, 195, 158, 0.35);
+	border-radius: 0.25rem;
 }
 
 .poker-player-win {
-	border-color: #ffd479;
-	background: rgba(255, 212, 121, 0.14);
+	border-color: #f5b82e;
+	background: rgba(245, 184, 46, 0.18);
 }

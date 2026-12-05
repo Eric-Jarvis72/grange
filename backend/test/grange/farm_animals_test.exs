@@ -3,7 +3,7 @@ defmodule Grange.FarmAnimalsTest do
   use ExUnit.Case, async: false
   import Grange.FarmFixtures
 
-  alias Grange.FarmStore
+  alias Grange.{FarmAnimals, FarmStore}
 
   setup do
     reset_farm_state()
@@ -51,6 +51,50 @@ defmodule Grange.FarmAnimalsTest do
 
   test "water cannot hold an animal" do
     assert {:error, "out of bounds"} = place_hen(4, 10)
+  end
+
+  test "a completed walk survives placement of another animal and a fresh farm read" do
+    assert {:ok, %{placed_animals: [%{id: id}]}} = place_hen(4, 4)
+    step = %{"id" => id, "from_x" => 4, "from_y" => 4, "x" => 5, "y" => 4}
+    assert {:ok, %{id: ^id, x: 5, y: 4}} = FarmAnimals.checkpoint("Alice", step)
+    assert {:error, "animal position changed"} = FarmAnimals.checkpoint("Alice", step)
+
+    assert {:ok, farm} =
+             FarmStore.action("Alice", %{
+               "kind" => "place_animal",
+               "animal" => "pig",
+               "x" => 4,
+               "y" => 4
+             })
+
+    assert [
+             %{id: ^id, x: 5, y: 4, facing_right: true},
+             %{species: "pig", x: 4, y: 4, facing_right: false}
+           ] =
+             farm.placed_animals
+
+    assert FarmStore.view("Alice").placed_animals == farm.placed_animals
+
+    assert {:ok, updated} =
+             FarmStore.action("Alice", %{
+               "kind" => "remove_animal",
+               "animal_id" => id,
+               "x" => 4,
+               "y" => 4
+             })
+
+    assert [%{species: "pig"}] = updated.placed_animals
+    assert updated.animals["hen"] == 1
+  end
+
+  test "a position checkpoint cannot cross a closed pen gate" do
+    assert {:ok, %{placed_animals: [%{id: id}]}} = place_hen(4, 4)
+    assert {:ok, _} = FarmStore.action("Alice", %{"kind" => "place_fence", "x" => 5, "y" => 4})
+    assert {:ok, _} = FarmStore.action("Alice", %{"kind" => "place_gate", "x" => 5, "y" => 5})
+    step = %{"id" => id, "from_x" => 4, "from_y" => 4, "x" => 5, "y" => 4}
+    assert {:error, "animal path is blocked"} = FarmAnimals.checkpoint("Alice", step)
+    assert :ok = Grange.FarmGates.toggle("Alice", 5, 5)
+    assert {:ok, %{x: 5, y: 4}} = FarmAnimals.checkpoint("Alice", step)
   end
 
   test "a fence on a tile corner does not occupy the animal's ground tile" do

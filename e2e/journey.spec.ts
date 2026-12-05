@@ -5,6 +5,7 @@ import {
 	registerFast,
 	rideTrain,
 	uniqueName,
+	unlockTrain,
 	useDoor,
 	waitForTrainStop,
 	walkUntilPrompt,
@@ -18,6 +19,7 @@ import {
  */
 test("a full trip: farm, marketplace, casino, and home", async ({ page }) => {
 	await registerFast(page, uniqueName("Traveler"));
+	await unlockTrain(page);
 	await expect(page).toHaveURL(/\/world$/);
 	await expectArea(page, /^Farm map/, 10_000);
 

@@ -7,33 +7,38 @@
 	display: flex;
 	align-items: baseline;
 	gap: 0.55rem;
-	padding: 0.5rem 0.7rem;
-	border: 1px solid rgba(154, 139, 114, 0.6);
-	border-radius: 0.5rem;
-	background: rgba(23, 17, 10, 0.9);
-	color: var(--cream);
-	font-size: 0.8rem;
+	padding: 0.45rem 0.7rem;
+	border: 3px solid #2b1709;
+	border-radius: 0.2rem;
+	background: #6e472b;
+	box-shadow:
+		inset 0 0 0 2px #9c683e,
+		0 4px 0 rgba(0, 0, 0, 0.35);
+	color: #fff6e5;
+	font-size: 0.78rem;
 	pointer-events: none;
+	image-rendering: pixelated;
 }
 
 .world-clock-phase {
-	color: var(--leaf);
-	font-weight: 700;
+	color: #f0c040;
+	font-weight: 800;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
+	text-shadow: 1px 1px 0 #2b1709;
 }
 
 .world-clock[data-phase="night"] .world-clock-phase {
-	color: var(--plum);
+	color: #d8c39e;
 }
 
 .world-clock-time {
-	font-weight: 700;
+	font-weight: 800;
 	font-variant-numeric: tabular-nums;
 }
 
 .world-clock-next {
-	color: var(--husk);
+	color: #d8c39e;
 	font-size: 0.72rem;
 	font-variant-numeric: tabular-nums;
 }

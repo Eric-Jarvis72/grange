@@ -45,6 +45,7 @@ defmodule GrangeWeb.FarmChannelAdminTest do
 
   test "a forged admin flag on the socket cannot move props" do
     public_farm("Alice")
+    full_farm("Mallory")
     user = Helper.register_user("Mallory")
     forged = %{user | is_admin: true}
 

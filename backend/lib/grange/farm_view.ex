@@ -28,7 +28,8 @@ defmodule Grange.FarmView do
       watered: Map.get(counts, :watered, 0),
       ready: Map.get(counts, :ready, 0),
       tomatoes: tomatoes,
-      is_public: farm.is_public
+      is_public: farm.is_public,
+      has_train: farm.has_train
     }
   end
 

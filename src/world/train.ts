@@ -202,7 +202,12 @@ export class TrainController {
 
 	/** Whether the train is parked and the player may board it. */
 	canBoard(): boolean {
-		return this.isParked();
+		return this.actor.graphics.visible && this.isParked();
+	}
+
+	setVisible(visible: boolean): void {
+		this.actor.graphics.visible = visible;
+		if (!visible) this.smokeActor.graphics.visible = false;
 	}
 
 	/** True only while the train sits at its stop, so the player is on the

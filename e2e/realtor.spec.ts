@@ -58,9 +58,10 @@ test("a player with materials and coin can build the brewery", async ({
 	await registerFast(page, name, { area: "marketplace" });
 
 	// Fund the wallet and stock the exact brewery order through the API.
-	await page.request.post(`${BASE}/api/economy/transaction`, {
-		data: { delta: 7_000 },
+	const funded = await page.request.post(`${BASE}/api/dev/fund-wallet`, {
+		data: { amount: 7_000 },
 	});
+	expect(funded.ok()).toBeTruthy();
 	for (const [item, quantity] of [
 		["wood-plank", 20],
 		["stone", 20],

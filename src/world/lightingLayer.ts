@@ -34,7 +34,8 @@ function lerp(a: number, b: number, p: number): number {
 }
 
 function blendFor(cycleTimeMs: number): Blend {
-	const t = ((cycleTimeMs % DAY_NIGHT_CYCLE_MS) + DAY_NIGHT_CYCLE_MS) %
+	const t =
+		((cycleTimeMs % DAY_NIGHT_CYCLE_MS) + DAY_NIGHT_CYCLE_MS) %
 		DAY_NIGHT_CYCLE_MS;
 	for (let i = 0; i < KEYFRAMES.length - 1; i += 1) {
 		const a = KEYFRAMES[i];

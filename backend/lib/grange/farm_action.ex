@@ -50,6 +50,7 @@ defmodule Grange.FarmAction do
     %{
       crop: crop(fetch(action, "crop")),
       animal: animal(fetch(action, "animal")),
+      animal_id: fetch(action, "animal_id"),
       tool: tool(fetch(action, "tool"))
     }
   end

@@ -1,6 +1,8 @@
 import type * as ex from "excalibur";
 import type { ActiveFarm } from "../../shared/types";
 import type { CropLayer } from "./cropLayer";
+import { paintFarmTerrain } from "./farmTerrain";
+import { setFarmLandLevel } from "./sceneObstacles";
 import { refreshTile } from "./tileSync";
 
 export interface TileSyncDeps {
@@ -18,12 +20,23 @@ export class FarmTileSync {
 	private readonly synced = new Map<string, string>();
 	private readonly live = new Set<string>();
 	private lastTomatoes = -1;
+	private paintedLandLevel = -1;
 
 	constructor(private readonly deps: TileSyncDeps) {}
 
 	/** Restores cultivated graphics after a land expansion repaints the base map. */
 	repaint(farm: ActiveFarm | null): void {
 		for (const tile of farm?.tiles ?? []) this.paint(tile.x, tile.y, tile);
+	}
+
+	/** Repaints the base terrain whenever the farm's land level changes. */
+	syncLandLevel(farm: ActiveFarm | null): void {
+		const level = farm?.land_level ?? 0;
+		setFarmLandLevel(level);
+		if (level === this.paintedLandLevel) return;
+		this.paintedLandLevel = level;
+		paintFarmTerrain(this.deps.terrain, this.deps.sheet, level);
+		this.repaint(farm);
 	}
 
 	/** Returns true when the field changed and the HUD should refresh. */
@@ -72,6 +85,13 @@ export class FarmTileSync {
 		row: number,
 		tile: ActiveFarm["tiles"][number] | undefined,
 	): void {
-		refreshTile(this.deps.terrain, this.deps.sheet, this.deps.crops, column, row, tile);
+		refreshTile(
+			this.deps.terrain,
+			this.deps.sheet,
+			this.deps.crops,
+			column,
+			row,
+			tile,
+		);
 	}
 }

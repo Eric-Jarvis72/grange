@@ -23,93 +23,126 @@ export default function Dashboard() {
 	}
 
 	return (
-		<div className="mx-auto max-w-3xl p-6">
-			<header className="mb-8 flex items-end justify-between">
-				<div>
-					<h1 className="text-3xl text-barn-red ember-text">DASHBOARD</h1>
-					<p className="mt-1 text-sm text-husk">
-						Logged in as <span className="text-leaf">{username}</span>
-					</p>
-				</div>
-				<button
-					type="button"
-					data-testid="logout"
-					onClick={onLogout}
-					className="text-xs tracking-wider text-husk underline-offset-2 hover:text-leaf hover:underline"
-				>
-					Sign out
-				</button>
-			</header>
-
-			<section className="mb-8 rounded-lg border border-leaf/40 bg-barn p-5 ember-border text-leaf">
-				<div className="mb-4 flex items-center justify-between">
-					<h2 className="text-xl text-leaf ember-text">YOUR FARM</h2>
-					<Link
-						to="/world"
-						className="rounded border border-barn-red/60 bg-barn-red/10 px-4 py-2 text-xs font-bold uppercase tracking-wider text-barn-red transition hover:bg-barn-red/20 ember-glow"
+		<div className="grange-page">
+			<div className="mx-auto max-w-3xl p-6">
+				<header className="grange-wood-panel mb-6 flex flex-wrap items-center justify-between gap-4">
+					<div>
+						<h1 className="grange-title text-2xl">DASHBOARD</h1>
+						<p className="mt-1 text-xs font-bold text-[#d8c39e]">
+							Logged in as <span className="text-[#f5b82e]">{username}</span>
+						</p>
+					</div>
+					<button
+						type="button"
+						data-testid="logout"
+						onClick={onLogout}
+						className="grange-btn-danger px-3 py-1.5 text-xs"
 					>
-						Go to field
-					</Link>
-				</div>
-				{mine ? (
-					<p className="text-sm text-cream">
-						{mine.tiles} tilled · {mine.planted} growing · {mine.ready} ready ·{" "}
-						{mine.tomatoes} tomatoes
-					</p>
-				) : (
-					<p className="text-sm text-husk">Preparing your farm…</p>
-				)}
-			</section>
+						Sign out
+					</button>
+				</header>
 
-			<section className="mb-8 rounded-lg border border-plum/40 bg-barn p-5 ember-border text-plum">
-				<h2 className="mb-4 text-xl text-barn-red ember-text">OTHER FARMS</h2>
-				{others.length === 0 ? (
-					<p className="text-sm text-husk">
-						No other farms yet. Invite a friend to register.
-					</p>
-				) : (
-					<ul className="flex flex-col gap-3">
-						{others.map((f) => (
-							<li
-								key={f.owner}
-								className="flex items-center justify-between gap-4 rounded border border-cream/10 bg-barn-deep px-4 py-3"
-							>
-								<div>
-									<p className="font-display text-sm text-leaf">{f.owner}</p>
-									<p className="mt-1 text-xs text-husk">
-										{f.tiles} tilled · {f.planted} growing · {f.ready} ready
-									</p>
-								</div>
-								<button
-									type="button"
-									onClick={() => navigate(`/farms/${f.owner}`)}
-									className="rounded border border-plum/60 bg-plum/10 px-3 py-1 text-xs font-bold uppercase tracking-wider text-plum transition hover:bg-plum/20"
-								>
-									Visit
-								</button>
-							</li>
-						))}
-					</ul>
-				)}
-			</section>
+				<section className="grange-wood-panel mb-6 !p-0 overflow-hidden">
+					<div className="grange-header justify-between">
+						<h2 className="grange-title text-lg">YOUR FARM</h2>
+						<Link
+							to="/world"
+							className="grange-btn px-4 py-1.5 text-xs no-underline"
+						>
+							Go to field
+						</Link>
+					</div>
+					<div className="p-4">
+						<div className="grange-parchment-well">
+							{mine ? (
+								<p className="m-0 text-sm font-bold text-[#2b1709]">
+									{mine.tiles} tilled · {mine.planted} growing · {mine.ready}{" "}
+									ready · {mine.tomatoes} tomatoes
+								</p>
+							) : (
+								<p className="m-0 text-sm text-[#4d2f18]">
+									Preparing your farm…
+								</p>
+							)}
+						</div>
+					</div>
+				</section>
 
-			<section className="rounded-lg border border-leaf/40 bg-barn p-5 ember-border text-leaf">
-				<h2 className="mb-4 text-xl text-barn-red ember-text">PLAYERS</h2>
-				{players.length === 0 ? (
-					<p className="text-sm text-husk">No players yet.</p>
-				) : (
-					<ul className="flex flex-col gap-2">
-						{players.map((p) => (
-							<li
-								key={p.name}
-								className="flex justify-between rounded border border-cream/10 bg-barn-deep px-4 py-2 text-sm"
-							>
-								<span>{p.name}</span>
-							</li>
-						))}
-					</ul>
-				)}
-			</section>
+				<section className="grange-wood-panel mb-6 !p-0 overflow-hidden">
+					<div className="grange-header">
+						<h2 className="grange-title text-lg">OTHER FARMS</h2>
+					</div>
+					<div className="p-4">
+						<div className="grange-parchment-well">
+							{others.length === 0 ? (
+								<p className="m-0 text-sm text-[#4d2f18]">
+									No other farms yet. Invite a friend to register.
+								</p>
+							) : (
+								<ul className="m-0 flex list-none flex-col gap-3 p-0">
+									{others.map((f) => (
+										<li
+											key={f.owner}
+											className="grange-item-card flex items-center justify-between gap-4"
+										>
+											<div>
+												<p className="m-0 font-display text-sm font-bold text-[#2b1709]">
+													{f.owner}
+												</p>
+												<p className="m-0 mt-1 text-xs font-bold text-[#4d2f18]">
+													{f.tiles} tilled · {f.planted} growing · {f.ready}{" "}
+													ready
+												</p>
+											</div>
+											<button
+												type="button"
+												disabled={mine?.has_train === false}
+												title={
+													mine?.has_train === false
+														? "Obtain the train to visit other farms"
+														: undefined
+												}
+												onClick={() => navigate(`/farms/${f.owner}`)}
+												className={`grange-btn px-3 py-1.5 text-xs ${
+													mine?.has_train === false
+														? "cursor-not-allowed opacity-40"
+														: ""
+												}`}
+											>
+												Visit
+											</button>
+										</li>
+									))}
+								</ul>
+							)}
+						</div>
+					</div>
+				</section>
+
+				<section className="grange-wood-panel !p-0 overflow-hidden">
+					<div className="grange-header">
+						<h2 className="grange-title text-lg">PLAYERS</h2>
+					</div>
+					<div className="p-4">
+						<div className="grange-parchment-well">
+							{players.length === 0 ? (
+								<p className="m-0 text-sm text-[#4d2f18]">No players yet.</p>
+							) : (
+								<ul className="m-0 flex list-none flex-col gap-2 p-0">
+									{players.map((p) => (
+										<li
+											key={p.name}
+											className="grange-item-card flex justify-between px-3 py-2 text-sm font-bold text-[#2b1709]"
+										>
+											<span>{p.name}</span>
+										</li>
+									))}
+								</ul>
+							)}
+						</div>
+					</div>
+				</section>
+			</div>
 		</div>
 	);
 }

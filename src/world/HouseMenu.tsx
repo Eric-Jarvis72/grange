@@ -39,6 +39,12 @@ export function HouseMenu({ owner, farm, onClose }: HouseMenuProps) {
 	}
 
 	function toggleVisibility() {
+		if (farm.has_train === false) {
+			setNote(
+				"You must obtain the train before opening your farm to visitors.",
+			);
+			return;
+		}
 		save({ is_public: !farm.is_public, visitor_edit: farm.visitor_edit });
 	}
 

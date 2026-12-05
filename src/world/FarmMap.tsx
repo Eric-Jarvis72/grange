@@ -14,31 +14,23 @@ import { useInventoryStore } from "../inventory/inventoryStore";
 import { useInventoryKeys } from "../inventory/useInventoryKeys";
 import { useInventoryPersistence } from "../inventory/useInventoryPersistence";
 import type { BankScene } from "./BankScene";
-import { BankWindow } from "./BankWindow";
 import { BreweryPanel } from "./BreweryPanel";
-import { CasinoOverlays } from "./CasinoOverlays";
 import type { CasinoScene } from "./CasinoScene";
 import { ComboCounter } from "./ComboCounter";
 import { subscribeEmotes } from "./emoteClient";
 import { EmoteWheel } from "./EmoteWheel";
 import type { FarmMapScene } from "./FarmMapScene";
 import { FarmStatusHud } from "./FarmStatusHud";
-import { FishingOverlay } from "./FishingOverlay";
 import type { FarmHudSnapshot } from "./farmHud";
 import "./farmMap.css";
-import { HouseMenu } from "./HouseMenu";
-import { useFarmOverlays } from "./useFarmOverlays";
 import { useFarmPeers } from "./useFarmPeers";
 import { useLeaveWorldCleanup } from "./useLeaveWorldCleanup";
 import { LightingOverlay } from "./LightingOverlay";
 import type { LivestockMarketScene } from "./LivestockMarketScene";
-import { LivestockPurchaseOverlay } from "./LivestockPurchaseOverlay";
 import type { MarketplaceScene } from "./MarketplaceScene";
-import { MarketWindow } from "./MarketWindow";
-import { MARKETS } from "./marketData";
+import { FarmMapOverlays } from "./FarmMapOverlays";
+import { useFarmMapOverlaysState } from "./useFarmMapOverlaysState";
 import { RealtorPanel } from "./RealtorPanel";
-import { NpcTradeWindow } from "./NpcTradeWindow";
-import { TravelMenu } from "./TravelMenu";
 import { useBarnReconcile } from "./useBarnReconcile";
 import { useBrewery } from "./useBrewery";
 import { useFarmMarket } from "./useFarmMarket";
@@ -53,6 +45,7 @@ import { useRealtor } from "./useRealtor";
 import { useFarmVisit } from "./useFarmVisit";
 import { useWelcomeNotice } from "./useWelcomeNotice";
 import { useWorldEngine } from "./useWorldEngine";
+import { FarmCanvas } from "./FarmLoading";
 import { useWorldTravel } from "./useWorldTravel";
 import type { WorldArea } from "./WalkingScene";
 import { WorldOverlays } from "./WorldOverlays";
@@ -126,35 +119,16 @@ export default function FarmMap() {
 
 	const [travelPrompt, setTravelPrompt] = useState<string | null>(null);
 	const { hubPeers, farmPeers } = useFarmPeers();
-	const [emotes, setEmotes] = useState<string[]>([]);
 	const livestock = useLivestockPurchase(isOwner, username);
 	const { select: selectAnimal, setMessage: setLivestockMessage } = livestock;
 	const realtor = useRealtor(() => marketSceneRef.current?.setPaused(false));
 	const brewery = useBrewery(target, () =>
 		sceneRef.current?.setMenuPaused(false),
 	);
-	const {
-		casinoOverlay,
-		setCasinoOverlay,
-		bankDesk,
-		setBankDesk,
-		fishingOpen,
-		setFishingOpen,
-		handleCloseMarket,
-		closeCasinoOverlay,
-		closeLivestockPurchase,
-		closeBank,
-		closeFishing,
-	} = useFarmOverlays({
-		sceneRef,
-		marketSceneRef,
-		casinoRef,
-		livestockRef,
-		bankRef,
-		closeMarket,
-		livestock,
-	});
+	const [fishingOpen, setFishingOpen] = useState(false);
+	const [emotes, setEmotes] = useState<string[]>([]);
 	const [engineReady, setEngineReady] = useState(false);
+	const [engineError, setEngineError] = useState(false);
 	const { houseOpen, openHouseMenu, closeHouseMenu } = useHouseMenu(sceneRef);
 	const {
 		status: npcStatus,
@@ -177,8 +151,18 @@ export default function FarmMap() {
 		engineRef,
 	});
 
-	useEffect(() => subscribeEmotes(setEmotes), []);
-
+	const overlays = useFarmMapOverlaysState({
+		sceneRef,
+		marketSceneRef,
+		casinoRef,
+		livestockRef,
+		bankRef,
+		target,
+		closeMarket,
+		livestock,
+		setFishingOpen,
+		engineRef,
+	});
 	useWorldEngine({
 		canvasRef,
 		engineRef,
@@ -193,25 +177,37 @@ export default function FarmMap() {
 		setArea,
 		setHud,
 		setEngineReady,
+		setEngineError,
 		setMarket,
 		setMarketMessage,
 		selectAnimal,
 		setLivestockMessage,
-		setBankDesk,
-		setCasinoOverlay,
+		setBankDesk: overlays.setBankDesk,
+		setCasinoOverlay: overlays.setCasinoOverlay,
 		setFishingOpen,
 		openHouseMenu,
 		openNpcTrade: openNpc,
 		openBrewery: brewery.openBrewery,
 		openFarmTravelMenu,
 		openMarketplaceTravelMenu,
+		openSignTravel: overlays.openSignTravel,
+		openMarketWalt: overlays.openMarketWalt,
+		openScriptedPoker: overlays.openScriptedPoker,
 		openRealtor: realtor.openRealtor,
 		onEngineChange: setGameEngine,
 	});
 
+	useEffect(() => subscribeEmotes(setEmotes), []);
+
 	useWelcomeNotice(target, isOwner, hud.message);
 
-	useLeaveWorldCleanup({ setPaused, setInventoryOpen, setFishingOpen, closeHouseMenu });
+	// Leaving the world closes any open overlay so re-entry starts fresh.
+	useLeaveWorldCleanup({
+		setPaused,
+		setInventoryOpen,
+		setFishingOpen,
+		closeHouseMenu,
+	});
 
 	// The farm channel join is what sets `farm`; until it lands, an action would
 	// be dropped by emitFarmAction, so the world isn't interactive yet.
@@ -221,8 +217,8 @@ export default function FarmMap() {
 	// DOM windows that own the screen also own Enter, so chat stays closed.
 	const chatEnabled = chatAvailable(
 		market,
-		casinoOverlay,
-		bankDesk,
+		overlays.casinoOverlay,
+		overlays.bankDesk,
 		livestock.pen,
 		fishingOpen,
 		houseOpen,
@@ -245,40 +241,14 @@ export default function FarmMap() {
 				.map((s) => `${s.x},${s.y}`)
 				.join(";")}
 		>
-			<canvas
-				ref={canvasRef}
-				className="farm-map-canvas"
-				aria-label={`${area} map. Use WASD or arrow keys to walk.`}
-			/>
+			<FarmCanvas canvasRef={canvasRef} area={area} ready={worldReady} failed={engineError} />
 			<LightingOverlay
 				engine={gameEngine}
 				area={area}
 				gameCanvasRef={canvasRef}
 			/>
-			{market && (
-				<MarketWindow
-					market={MARKETS[market]}
-					controls={itemControls}
-					message={marketMessage}
-					onClose={handleCloseMarket}
-				/>
-			)}
 			<RealtorPanel realtor={realtor} onClose={realtor.closeRealtor} />
 			<BreweryPanel brewery={brewery} onClose={brewery.closeBrewery} />
-			{livestock.pen && (
-				<LivestockPurchaseOverlay
-					pen={livestock.pen}
-					owned={farm?.animals?.[livestock.pen.id] ?? 0}
-					isOwner={isOwner}
-					busy={livestock.busy}
-					message={livestock.message}
-					onBuy={livestock.buy}
-					onClose={closeLivestockPurchase}
-				/>
-			)}
-			{bankDesk && (
-				<BankWindow desk={bankDesk} isOwner={isOwner} onClose={closeBank} />
-			)}
 			{travelPrompt && (
 				<div
 					className={`farm-map-travel-prompt${travelPrompt.includes("closed") ? " farm-map-travel-prompt-closed" : ""}`}
@@ -299,27 +269,46 @@ export default function FarmMap() {
 			<InventoryPanel />
 			<WorldOverlays />
 			{paused && <PauseMenu />}
-			{houseOpen && isOwner && farm && (
-				<HouseMenu owner={target ?? ""} farm={farm} onClose={closeHouseMenu} />
-			)}
-			{npcOpen && npcStatus && (
-				<NpcTradeWindow
-					status={npcStatus}
-					barn={farm?.barn ?? {}}
-					message={npcMessage}
-					thanks={npcThanks}
-					busy={npcBusy}
-					onClose={closeNpc}
-					onAcknowledge={acknowledgeIntro}
-					onDismissThanks={dismissThanks}
-					onSell={sellToNpc}
-					onBuySeeds={buyNpcSeeds}
-				/>
-			)}
-			<TravelMenu />
+			<FarmMapOverlays
+				market={market}
+				marketMessage={marketMessage}
+				itemControls={itemControls}
+				onCloseMarket={overlays.handleCloseMarket}
+				livestock={livestock}
+				onCloseLivestock={overlays.closeLivestockPurchase}
+				bankDesk={overlays.bankDesk}
+				onCloseBank={overlays.closeBank}
+				houseOpen={houseOpen}
+				isOwner={isOwner}
+				target={target}
+				farm={farm}
+				onCloseHouse={closeHouseMenu}
+				npcOpen={npcOpen}
+				npcStatus={npcStatus}
+				npcMessage={npcMessage}
+				npcThanks={npcThanks}
+				npcBusy={npcBusy}
+				onCloseNpc={closeNpc}
+				onAcknowledgeNpc={acknowledgeIntro}
+				onDismissNpcThanks={dismissThanks}
+				onSellToNpc={sellToNpc}
+				onBuySeeds={buyNpcSeeds}
+				travelConfirmOpen={overlays.travelConfirmOpen}
+				onConfirmTravel={overlays.handleConfirmTravel}
+				onCloseTravelConfirm={overlays.handleCloseTravelConfirm}
+				waltModalOpen={overlays.waltModalOpen}
+				onCloseWaltModal={overlays.handleCloseWaltModal}
+				onAdvanceWalt={overlays.handleAdvanceWalt}
+				onUnlockTrain={overlays.handleUnlockTrain}
+				fishingOpen={fishingOpen}
+				onCloseFishing={overlays.closeFishing}
+				casinoOverlay={overlays.casinoOverlay}
+				onCloseCasino={overlays.closeCasinoOverlay}
+				scriptedPokerOpen={overlays.scriptedPokerOpen}
+				onCloseScriptedPoker={overlays.closeScriptedPoker}
+				onWinScriptedPoker={overlays.handleWinScriptedPoker}
+			/>
 			<EmoteWheel />
-			{fishingOpen && <FishingOverlay onClose={closeFishing} />}
-			<CasinoOverlays open={casinoOverlay} onClose={closeCasinoOverlay} />
 		</main>
 	);
 }

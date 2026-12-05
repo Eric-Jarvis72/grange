@@ -21,7 +21,7 @@ defmodule Grange.FarmFixtures do
   """
   @spec full_farm(String.t()) :: map()
   def full_farm(owner) do
-    set_farm!(owner, land_level: 4)
+    set_farm!(owner, land_level: 4, has_train: true)
     FarmStore.view(owner)
   end
 

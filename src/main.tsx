@@ -6,6 +6,7 @@ import { saveBalanceDelta } from "./auth";
 import { initSocket } from "./socket";
 import { economy } from "./world/EconomyManager";
 import "./index.css";
+import "./grange-ui.css";
 
 // Mirror in-game spending and earnings to the signed-in account.
 economy.setOnChange(saveBalanceDelta);

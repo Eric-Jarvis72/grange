@@ -86,6 +86,7 @@ export interface ActiveFarm {
 	/** Individual animals placed on the map; `animals` counts only carried ones. */
 	placed_animals?: Array<{
 		id: number;
+		facing_right?: boolean;
 		species: "cow" | "hen" | "sheep" | "pig";
 		x: number;
 		y: number;
@@ -95,6 +96,8 @@ export interface ActiveFarm {
 	is_public: boolean;
 	/** Whether visitors may farm, build fences/gates, and move props. */
 	visitor_edit: boolean;
+	/** Whether this farm owns a train (unlocked via the introductory storyline). */
+	has_train?: boolean;
 	fences: Array<{ x: number; y: number }>;
 	fence_count: number;
 	gates: FenceGate[];
@@ -141,7 +144,14 @@ export type FarmPropAction =
 	| { kind: "place"; asset: string; x: number; y: number };
 
 /** Where the farmhand's starter quest stands. */
-export type NpcStage = "intro" | "tomatoes" | "supplies" | "complete";
+export type NpcStage =
+	| "intro"
+	| "tomatoes"
+	| "supplies"
+	| "complete"
+	| "casino_directed"
+	| "poker_won"
+	| "unlocked";
 
 /** The owner's farmhand quest progress, sent with the farm join reply. */
 export interface NpcQuestStatus {
@@ -176,6 +186,8 @@ export interface FarmSummary {
 	tomatoes: number;
 	/** Whether the farm currently accepts visitors. */
 	is_public: boolean;
+	/** Whether the farm has unlocked the train. */
+	has_train?: boolean;
 }
 
 /** A player's request to act on a tile of their own farm. */
@@ -199,6 +211,8 @@ export type FarmAction = {
 	crop?: CropId;
 	/** Species to place from the farm's unplaced-animal inventory. */
 	animal?: "cow" | "hen" | "sheep" | "pig";
+	/** Stable target for picking up an animal while it is moving. */
+	animal_id?: number;
 	/** Harvest tool in hand, so the server can enforce scythe-only crops. */
 	tool?: "hand" | "scythe";
 	/** Combo mutation multiplier carried on a harvest for the rare-seed roll. */

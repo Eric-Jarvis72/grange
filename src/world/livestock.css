@@ -4,48 +4,121 @@
 	z-index: 50;
 	display: grid;
 	place-items: center;
-	background: rgba(25, 16, 9, 0.42);
+	padding: 1rem;
+	background: rgba(14, 10, 8, 0.72);
+	backdrop-filter: blur(3px);
+	image-rendering: pixelated;
 }
 
 .livestock-card {
 	position: relative;
-	width: min(320px, calc(100vw - 32px));
-	padding: 16px 20px 20px;
-	border: 3px solid #7f4d22;
-	border-radius: 12px;
-	background: #f4dfb9;
-	box-shadow: 0 12px 30px #21150b88;
-	color: #3a2415;
+	width: min(22rem, calc(100vw - 32px));
+	padding: 1.15rem 1.25rem 1.25rem;
+	border: 4px solid #2b1709;
+	border-radius: 0.25rem;
+	background: #6e472b;
+	box-shadow:
+		inset 0 0 0 4px #9c683e,
+		inset 0 0 0 8px #4d2f18,
+		0 10px 0 rgba(0, 0, 0, 0.45);
+	color: #fff6e5;
 	text-align: center;
 }
 
-.livestock-card h2 { margin: 2px 0 0; font-size: 1.4rem; }
-.livestock-card p { margin: 7px 0; }
-.livestock-price { font-size: 1.25rem; font-weight: 800; }
-.livestock-portrait { width: 106px; height: 94px; object-fit: contain; image-rendering: pixelated; }
-.livestock-message { min-height: 1.2em; font-weight: 700; }
+.livestock-card h2 {
+	margin: 2px 0 6px;
+	color: #f0c040;
+	font-family: var(--font-display);
+	font-size: 1.35rem;
+	letter-spacing: 0.06em;
+	text-transform: uppercase;
+	text-shadow: 2px 2px 0 #2b1709;
+}
+
+.livestock-card p {
+	margin: 7px 0;
+	font-weight: 700;
+}
+
+.livestock-price {
+	display: inline-block;
+	padding: 0.25rem 0.6rem;
+	border: 3px solid #2b1709;
+	border-radius: 0.2rem;
+	background: #d8c39e;
+	color: #2b1709;
+	font-size: 1.1rem;
+	font-weight: 800;
+}
+
+.livestock-portrait {
+	width: 106px;
+	height: 94px;
+	padding: 6px;
+	border: 3px solid #3c2412;
+	border-radius: 0.2rem;
+	background: #e8d7b9;
+	box-shadow: inset 0 0 0 2px #f5ead6;
+	object-fit: contain;
+	image-rendering: pixelated;
+}
+
+.livestock-message {
+	min-height: 1.2em;
+	font-weight: 700;
+	color: #f5ead6;
+}
 
 .livestock-close {
 	position: absolute;
-	top: 4px;
-	right: 8px;
-	border: 0;
-	background: transparent;
-	color: inherit;
-	font-size: 1.6rem;
+	top: 10px;
+	right: 10px;
+	width: 1.9rem;
+	height: 1.9rem;
+	border: 3px solid #380e0a;
+	border-radius: 0.2rem;
+	background: #8c2d24;
+	box-shadow: inset 0 2px 0 #b8463b;
+	color: #fff6e5;
+	font-size: 1.15rem;
+	font-weight: 700;
+	line-height: 1;
 	cursor: pointer;
+}
+
+.livestock-close:hover {
+	background: #a3382d;
 }
 
 .livestock-buy {
 	width: 100%;
 	margin-top: 8px;
 	padding: 9px;
-	border: 2px solid #764419;
-	border-radius: 8px;
-	background: #a9c35d;
-	color: #21190e;
+	border: 3px solid #233311;
+	border-radius: 0.2rem;
+	background: #6b8e3d;
+	box-shadow:
+		inset 0 3px 0 #8fb55b,
+		0 3px 0 #1a260c;
+	color: #ffffff;
+	font-family: var(--font-display);
+	font-size: 0.95rem;
 	font-weight: 800;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	text-shadow: 1px 1px 0 #233311;
 	cursor: pointer;
 }
 
-.livestock-buy:disabled { opacity: 0.55; cursor: not-allowed; }
+.livestock-buy:hover:not(:disabled) {
+	background: #7ca349;
+}
+
+.livestock-buy:disabled {
+	background: #7a736b;
+	border-color: #3d3935;
+	box-shadow: none;
+	text-shadow: none;
+	opacity: 0.6;
+	cursor: not-allowed;
+}

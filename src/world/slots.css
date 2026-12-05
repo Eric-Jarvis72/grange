@@ -6,133 +6,178 @@
 	place-items: center;
 	padding: 1rem;
 	overflow: auto;
-	background: rgba(8, 6, 14, 0.78);
+	background: rgba(14, 10, 8, 0.72);
+	backdrop-filter: blur(3px);
+	image-rendering: pixelated;
 }
 
 .sl-panel {
 	display: flex;
 	flex-direction: column;
-	gap: 0.85rem;
-	width: min(34rem, 100%);
+	gap: 0.75rem;
+	width: min(36rem, 100%);
 	max-height: 100%;
 	overflow-y: auto;
-	padding: 1.25rem 1.35rem 1.4rem;
-	border: 2px solid #6e4b27;
-	border-radius: 0.75rem;
-	background: radial-gradient(circle at 50% 0%, #3a2a1a, #1c130c 70%);
-	color: #f3e7d0;
-	font-size: 1rem;
-	box-shadow: 0 12px 40px rgba(0, 0, 0, 0.6);
+	padding: 1rem;
+	border: 4px solid #2b1709;
+	border-radius: 0.25rem;
+	background: #6e472b;
+	box-shadow:
+		inset 0 0 0 4px #9c683e,
+		inset 0 0 0 8px #4d2f18,
+		0 10px 0 rgba(0, 0, 0, 0.45);
+	color: #fff6e5;
+	font-size: 0.95rem;
 }
 
 .sl-header {
 	display: flex;
 	align-items: center;
 	flex-wrap: wrap;
-	gap: 0.7rem;
+	gap: 0.65rem;
+	padding: 0.55rem 0.7rem;
+	border: 3px solid #2b1709;
+	border-radius: 0.2rem;
+	background: linear-gradient(#8a5a34, #6e472b);
 }
 
 .sl-title {
 	margin: 0;
-	color: #f0c04a;
-	font-size: 1.5rem;
-	letter-spacing: 0.16em;
+	color: #f0c040;
+	font-family: var(--font-display);
+	font-size: 1.25rem;
+	letter-spacing: 0.08em;
 	text-transform: uppercase;
+	text-shadow: 2px 2px 0 #2b1709;
 }
 
 .sl-balance {
+	padding: 0.25rem 0.55rem;
+	border: 3px solid #2b1709;
+	border-radius: 0.2rem;
+	background: #d8c39e;
+	color: #2b1709;
+	font-size: 0.8rem;
 	font-weight: 800;
 }
 
 .sl-bet {
 	margin-left: auto;
-	color: #b9a98d;
-	font-size: 0.9rem;
+	padding: 0.22rem 0.5rem;
+	border: 2px solid #2b1709;
+	border-radius: 0.2rem;
+	background: #4d2f18;
+	color: #f5b82e;
+	font-size: 0.8rem;
+	font-weight: 800;
 }
 
 .sl-spins {
-	color: #b9a98d;
-	font-size: 0.85rem;
-}
-
-.sl-spins-auto {
-	color: #f0c04a;
+	color: #f5ead6;
+	font-size: 0.8rem;
 	font-weight: 700;
 }
 
-.sl-auto-on {
-	border-color: #f0c04a;
-	background: rgba(240, 192, 74, 0.16);
-	color: #f0c04a;
+.sl-spins-auto {
+	color: #f5b82e;
+	font-weight: 800;
 }
 
 .sl-close {
-	padding: 0.35rem 0.7rem;
-	border: 1px solid rgba(243, 231, 208, 0.35);
-	border-radius: 0.25rem;
-	color: #f3e7d0;
-	font-size: 0.8rem;
-	letter-spacing: 0.06em;
+	padding: 0.3rem 0.65rem;
+	border: 3px solid #380e0a;
+	border-radius: 0.2rem;
+	background: #8c2d24;
+	box-shadow: inset 0 2px 0 #b8463b;
+	color: #fff6e5;
+	font-family: var(--font-display);
+	font-size: 0.75rem;
+	font-weight: 700;
+	letter-spacing: 0.05em;
 	text-transform: uppercase;
+	cursor: pointer;
 }
 
 .sl-close:hover:not(:disabled) {
-	border-color: #f0c04a;
-	color: #f0c04a;
+	background: #a3382d;
 }
 
 .sl-close:disabled {
-	opacity: 0.4;
+	background: #7a736b;
+	border-color: #3d3935;
+	box-shadow: none;
+	opacity: 0.5;
 	cursor: not-allowed;
 }
 
+/* Slot cabinet reel housing with brass trim & payline */
 .sl-reels {
+	position: relative;
 	display: flex;
 	justify-content: center;
-	gap: 0.6rem;
-	padding: 0.9rem;
-	border: 3px solid #6e4b27;
-	border-radius: 0.6rem;
-	background: #100a06;
-	box-shadow: inset 0 0 26px rgba(0, 0, 0, 0.85);
+	gap: 0.75rem;
+	padding: 1rem 1.1rem;
+	border: 4px solid #2b1709;
+	border-radius: 0.2rem;
+	background: #3c2412;
+	box-shadow:
+		inset 0 0 0 3px #d49b1b,
+		inset 0 6px 0 rgba(0, 0, 0, 0.45);
+}
+
+.sl-reels::before {
+	content: "";
+	position: absolute;
+	left: 0.45rem;
+	right: 0.45rem;
+	top: 50%;
+	height: 3px;
+	margin-top: -1.5px;
+	background: rgba(212, 155, 27, 0.45);
+	pointer-events: none;
 }
 
 .sl-reel {
+	position: relative;
+	z-index: 1;
 	display: flex;
 	flex-direction: column;
 	align-items: center;
 	justify-content: center;
-	gap: 0.2rem;
-	width: 6rem;
-	height: 7rem;
-	border: 2px solid #4a2f1a;
-	border-radius: 0.5rem;
-	background: linear-gradient(#2b1d12, #170f09);
+	gap: 0.25rem;
+	width: 6.25rem;
+	height: 7.25rem;
+	border: 3px solid #2b1709;
+	border-radius: 0.2rem;
+	background: linear-gradient(180deg, #cbb38b 0%, #f5ead6 24%, #f5ead6 76%, #cbb38b 100%);
+	box-shadow:
+		inset 0 0 0 2px #fff6e5,
+		0 4px 0 #1f1006;
 }
 
 .sl-reel-glyph {
-	font-size: 3rem;
+	font-size: 3.1rem;
 	line-height: 1;
-	filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.7));
 }
 
 .sl-reel-name {
-	color: #b9a98d;
+	color: #2b1709;
 	font-size: 0.65rem;
-	letter-spacing: 0.12em;
+	font-weight: 800;
+	letter-spacing: 0.1em;
 	text-transform: uppercase;
 }
 
 .sl-reels-spinning .sl-reel {
 	animation: sl-shake 0.12s linear infinite;
-	filter: blur(0.5px);
 }
 
 .sl-reel-win {
-	border-color: #f0c04a;
+	border-color: #d49b1b;
+	background: linear-gradient(180deg, #f0d78c 0%, #fff8dc 25%, #fff8dc 75%, #f0d78c 100%);
 	box-shadow:
-		0 0 0 2px #f0c04a,
-		0 0 20px #f0c04a;
+		inset 0 0 0 2px #fff3a1,
+		0 4px 0 #6e4b08;
 	animation: sl-pop 0.5s ease;
 }
 
@@ -160,48 +205,93 @@
 .sl-message {
 	margin: 0;
 	min-height: 1.3rem;
+	padding: 0.45rem 0.65rem;
+	border: 3px solid #3c2412;
+	border-radius: 0.2rem;
+	background: #d8c39e;
+	box-shadow: inset 0 3px 0 #bda57e;
+	color: #2b1709;
+	font-size: 0.85rem;
 	font-weight: 700;
-	color: #f3e7d0;
 }
 
 .sl-result {
 	margin: 0;
 	min-height: 1.3rem;
-	color: #f0c04a;
+	padding: 0.35rem 0.65rem;
+	border: 3px solid #2b1709;
+	border-radius: 0.2rem;
+	background: #4d2f18;
+	color: #f5b82e;
+	font-size: 0.88rem;
 	font-weight: 800;
 	letter-spacing: 0.04em;
+	text-align: center;
+	text-shadow: 1px 1px 0 #2b1709;
 }
 
 .sl-bets {
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0.45rem;
+	padding: 0.5rem 0.65rem;
+	border: 3px solid #3c2412;
+	border-radius: 0.2rem;
+	background: #d8c39e;
+	box-shadow: inset 0 3px 0 #bda57e;
+}
+
+.sl-bet-option,
+.sl-action {
+	padding: 0.45rem 0.85rem;
+	border: 3px solid #2b1709;
+	border-radius: 0.2rem;
+	background: #8a5a34;
+	box-shadow:
+		inset 0 3px 0 #b07a4b,
+		0 3px 0 #2b1709;
+	color: #fff6e5;
+	font-family: var(--font-display);
+	font-size: 0.85rem;
+	font-weight: 700;
+	letter-spacing: 0.05em;
+	text-transform: uppercase;
+	text-shadow: 1px 1px 0 #2b1709;
+	cursor: pointer;
 }
 
 .sl-bet-option {
-	min-width: 3.2rem;
-	padding: 0.5rem 0.7rem;
-	border: 1px solid rgba(243, 231, 208, 0.35);
-	border-radius: 0.3rem;
-	background: transparent;
-	color: #f3e7d0;
-	font-size: 0.95rem;
-	font-weight: 700;
+	min-width: 3.4rem;
 }
 
-.sl-bet-option:hover:not(:disabled) {
-	border-color: #f0c04a;
-	color: #f0c04a;
+.sl-bet-option:hover:not(:disabled),
+.sl-action:hover:not(:disabled) {
+	background: #9c683e;
 }
 
-.sl-bet-active {
-	border-color: #f0c04a;
-	background: rgba(240, 192, 74, 0.16);
-	color: #f0c04a;
+.sl-bet-active,
+.sl-auto-on {
+	border-color: #6e4b08;
+	background: #f5b82e;
+	box-shadow:
+		inset 0 3px 0 #fff3a1,
+		0 3px 0 #6e4b08;
+	color: #2b1709;
+	text-shadow: none;
 }
 
-.sl-bet-option:disabled {
-	opacity: 0.4;
+.sl-bet-active:hover:not(:disabled),
+.sl-auto-on:hover:not(:disabled) {
+	background: #ffd059;
+}
+
+.sl-bet-option:disabled,
+.sl-action:disabled {
+	background: #7a736b;
+	border-color: #3d3935;
+	box-shadow: none;
+	text-shadow: none;
+	opacity: 0.6;
 	cursor: not-allowed;
 }
 
@@ -211,59 +301,52 @@
 	gap: 0.55rem;
 }
 
-.sl-action {
-	padding: 0.5rem 0.9rem;
-	border: 1px solid rgba(243, 231, 208, 0.35);
-	border-radius: 0.3rem;
-	background: transparent;
-	color: #f3e7d0;
-	font-size: 0.95rem;
-	letter-spacing: 0.05em;
-	text-transform: uppercase;
-}
-
-.sl-action:hover:not(:disabled) {
-	border-color: #f0c04a;
-	color: #f0c04a;
-}
-
-.sl-action:disabled {
-	opacity: 0.4;
-	cursor: not-allowed;
-}
-
 .sl-primary {
-	background: #f0c04a;
-	border-color: #f0c04a;
-	color: #261c14;
-	font-weight: 800;
+	background: #6b8e3d;
+	border-color: #233311;
+	box-shadow:
+		inset 0 3px 0 #8fb55b,
+		0 3px 0 #1a260c;
+	color: #ffffff;
+	text-shadow: 1px 1px 0 #233311;
 }
 
 .sl-primary:hover:not(:disabled) {
-	color: #261c14;
+	background: #7ca349;
 }
 
 .sl-error {
-	color: #ff9d8a;
-	font-size: 0.9rem;
+	padding: 0.35rem 0.6rem;
+	border: 2px solid #380e0a;
+	border-radius: 0.2rem;
+	background: #8c2d24;
+	color: #fff6e5;
+	font-size: 0.82rem;
+	font-weight: 700;
 }
 
 .sl-paytable {
-	color: #b9a98d;
-	font-size: 0.85rem;
+	padding: 0.55rem 0.65rem;
+	border: 3px solid #3c2412;
+	border-radius: 0.2rem;
+	background: #d8c39e;
+	box-shadow: inset 0 3px 0 #bda57e;
+	color: #2b1709;
+	font-size: 0.8rem;
 }
 
 .sl-paytable summary {
 	cursor: pointer;
+	font-weight: 800;
 	letter-spacing: 0.06em;
 	text-transform: uppercase;
 }
 
 .sl-paytable ul {
-	display: flex;
-	flex-direction: column;
-	gap: 0.15rem;
-	margin: 0.4rem 0 0;
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
+	gap: 0.35rem;
+	margin: 0.5rem 0 0;
 	padding: 0;
 	list-style: none;
 }
@@ -272,4 +355,10 @@
 	display: flex;
 	justify-content: space-between;
 	gap: 0.5rem;
+	padding: 0.3rem 0.5rem;
+	border: 2px solid #4d2f18;
+	border-radius: 0.15rem;
+	background: #e8d7b9;
+	box-shadow: inset 0 0 0 1px #f5ead6;
+	font-weight: 700;
 }

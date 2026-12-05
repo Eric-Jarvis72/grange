@@ -13,6 +13,7 @@ import {
 	sendChat,
 	TRAVEL_TIMEOUT,
 	uniqueName,
+	unlockTrain,
 	waitForFarmPeer,
 	waitForWorld,
 	walkUntilPrompt,
@@ -50,6 +51,7 @@ test("farm chat stays on the farm and follows the player out", async ({
 	const guestName = uniqueName("Farm-Guest");
 
 	await registerFast(owner, ownerName);
+	await unlockTrain(owner);
 
 	// Open the farm so the guest can visit it.
 	await walkUntilPrompt(owner, ["a", "w"], "enter the farmhouse", 20_000);
@@ -62,6 +64,7 @@ test("farm chat stays on the farm and follows the player out", async ({
 	await owner.getByTestId("house-close").click();
 
 	await registerFast(guest, guestName);
+	await unlockTrain(guest);
 	await walkUntilPrompt(guest, ["d"], "board the train", TRAVEL_TIMEOUT);
 	await rideTrain(guest, `farm-${ownerName}`);
 	await expect(guest).toHaveURL(new RegExp(`/farms/${ownerName}$`), {

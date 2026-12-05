@@ -25,10 +25,13 @@ export function trainDestinations(
 	location: TrainLocation,
 	farms: FarmSummary[],
 	username: string,
+	hasTrain = true,
 ): TravelDestination[] {
-	const open = farms
-		.filter((farm) => farm.is_public && farm.owner !== username)
-		.sort((a, b) => a.owner.localeCompare(b.owner));
+	const open = hasTrain
+		? farms
+				.filter((farm) => farm.is_public && farm.owner !== username)
+				.sort((a, b) => a.owner.localeCompare(b.owner))
+		: [];
 	const current = location.kind === "farm" ? location.owner : null;
 	const destinations: TravelDestination[] = [];
 	const visiting = current !== null && current !== username;

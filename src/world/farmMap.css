@@ -14,6 +14,47 @@
 	image-rendering: pixelated;
 }
 
+.farm-map-page[data-world-ready="false"] > :not(.farm-loading) {
+	visibility: hidden;
+}
+
+.farm-loading {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 0.85rem;
+	background: #17110a;
+	color: #fff6e5;
+	z-index: 100;
+	image-rendering: pixelated;
+}
+
+.farm-loading h1 {
+	font:
+		clamp(2.5rem, 10vw, 5rem) "Rye",
+		serif;
+	color: #f0c040;
+	text-shadow: 3px 3px 0 #2b1709;
+}
+
+.farm-loading button {
+	border: 3px solid #233311;
+	border-radius: 0.2rem;
+	background: #6b8e3d;
+	box-shadow:
+		inset 0 3px 0 #8fb55b,
+		0 3px 0 #1a260c;
+	color: #ffffff;
+	font-family: var(--font-display);
+	font-weight: 700;
+	text-transform: uppercase;
+	padding: 0.5rem 1.1rem;
+	cursor: pointer;
+}
+
 .farm-map-lighting-canvas {
 	position: absolute;
 	inset: 0;
@@ -31,21 +72,26 @@
 	left: 1rem;
 	z-index: 21;
 	max-width: min(22rem, calc(100vw - 2rem));
-	padding: 0.5rem 0.7rem;
-	border: 1px solid #6e4b27;
-	border-radius: 0.5rem;
-	background: rgba(35, 25, 17, 0.9);
-	color: #fff3cf;
-	font-size: 0.8rem;
+	padding: 0.45rem 0.7rem;
+	border: 3px solid #2b1709;
+	border-radius: 0.2rem;
+	background: #6e472b;
+	box-shadow:
+		inset 0 0 0 2px #9c683e,
+		0 4px 0 rgba(0, 0, 0, 0.35);
+	color: #fff6e5;
+	font-size: 0.78rem;
 	pointer-events: none;
+	image-rendering: pixelated;
 }
 
 .farm-hint {
 	margin: 0.2rem 0 0;
 }
 .farm-status {
-	color: #a7c957;
-	font-weight: 700;
+	color: #f0c040;
+	font-weight: 800;
+	text-shadow: 1px 1px 0 #2b1709;
 }
 
 .farm-map-travel-prompt {
@@ -54,30 +100,38 @@
 	left: 50%;
 	transform: translateX(-50%);
 	z-index: 25;
-	padding: 0.65rem 1rem;
-	border: 2px solid #6e4b27;
-	border-radius: 0.5rem;
-	background: rgba(35, 25, 17, 0.9);
-	color: #fff3cf;
-	font-size: 0.9rem;
+	padding: 0.55rem 1rem;
+	border: 3px solid #2b1709;
+	border-radius: 0.2rem;
+	background: #6e472b;
+	box-shadow:
+		inset 0 0 0 2px #9c683e,
+		0 4px 0 rgba(0, 0, 0, 0.4);
+	color: #fff6e5;
+	font-size: 0.85rem;
 	font-weight: 700;
 	letter-spacing: 0.02em;
 	pointer-events: none;
+	image-rendering: pixelated;
 }
 
 .farm-map-travel-prompt-closed {
-	border-color: #a33b30;
-	color: #ff9b8c;
+	border-color: #380e0a;
+	background: #8c2d24;
+	box-shadow:
+		inset 0 0 0 2px #b8463b,
+		0 4px 0 rgba(0, 0, 0, 0.4);
+	color: #fff6e5;
 }
 
 /* Grangecoin wallet counter shown in the HUD, bottom-right. */
 .farm-map-balance {
-	color: #f3e7d0;
-	font-weight: 700;
+	color: #fff6e5;
+	font-weight: 800;
 }
 
 .farm-map-balance-symbol {
-	color: #a7c957;
+	color: #f5b82e;
 }
 
 /* Floating combo counter, shown above the hotbar once a chain is worth it. */
@@ -87,19 +141,24 @@
 	left: 50%;
 	transform: translateX(-50%);
 	padding: 0.35rem 0.85rem;
-	border: 2px solid #6e4b27;
-	border-radius: 999px;
-	background: rgba(35, 25, 17, 0.88);
-	color: #ffe9a8;
-	font-size: 1.35rem;
+	border: 3px solid #2b1709;
+	border-radius: 0.2rem;
+	background: #6e472b;
+	box-shadow:
+		inset 0 0 0 2px #9c683e,
+		0 4px 0 rgba(0, 0, 0, 0.4);
+	color: #f5b82e;
+	font-size: 1.25rem;
 	font-weight: 800;
 	letter-spacing: 0.03em;
+	text-shadow: 2px 2px 0 #2b1709;
 	pointer-events: none;
 	opacity: 1;
 	transition:
 		opacity 0.35s ease,
 		transform 0.35s ease;
 	z-index: 30;
+	image-rendering: pixelated;
 }
 
 .farm-combo-fade {
