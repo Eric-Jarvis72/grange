@@ -1,5 +1,6 @@
 import type { Channel } from "phoenix";
 import type { HubPeer } from "../../shared/types";
+import { setVoiceListener } from "./voice/voiceListener";
 import { PresencePeers } from "./presencePeers";
 
 /** Positions are cosmetic; this keeps farm chatter light. */
@@ -47,6 +48,7 @@ export function resetFarmPresence(): void {
 /** Reports the local avatar position; throttled and dead-banded. */
 export function publishFarmPosition(x: number, y: number): void {
 	if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+	setVoiceListener(x, y);
 	latest = { x, y };
 	if (!joined || !channel) return;
 	if (

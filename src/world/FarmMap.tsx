@@ -52,6 +52,7 @@ import { useWelcomeNotice } from "./useWelcomeNotice";
 import { useWorldEngine } from "./useWorldEngine";
 import { FarmCanvas } from "./FarmLoading";
 import { useWorldTravel } from "./useWorldTravel";
+import { useWorldTelemetry } from "./worldTelemetry";
 import type { WorldArea } from "./WalkingScene";
 import { WorldOverlays } from "./WorldOverlays";
 
@@ -167,6 +168,8 @@ export default function FarmMap() {
 		sell: sellToNpc,
 		buySeeds: buyNpcSeeds,
 	} = useNpcTrade(sceneRef, target, isOwner);
+	const npcStage = npcStatus?.stage ?? "none";
+	const telemetry = useWorldTelemetry({ hubPeers, farmPeers, npcStage, farm });
 	const { openFarmTravelMenu, openMarketplaceTravelMenu } = useWorldTravel({
 		target,
 		username,
@@ -242,14 +245,14 @@ export default function FarmMap() {
 			data-world-ready={worldReady ? "true" : "false"}
 			data-player-x={Math.round(hud.player.x)}
 			data-player-y={Math.round(hud.player.y)}
-			data-hub-peers={hubPeers.join(",")}
-			data-farm-peers={farmPeers.join(",")}
-			data-npc-stage={npcStatus?.stage ?? "none"}
-			data-sprinklers={(farm?.sprinklers ?? [])
-				.map((s) => `${s.x},${s.y}`)
-				.join(";")}
+			{...telemetry.attrs}
 		>
-			<FarmCanvas canvasRef={canvasRef} area={area} ready={worldReady} failed={engineError} />
+			<FarmCanvas
+				canvasRef={canvasRef}
+				area={area}
+				ready={worldReady}
+				failed={engineError}
+			/>
 			<LightingOverlay
 				engine={gameEngine}
 				area={area}

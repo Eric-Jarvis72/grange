@@ -66,3 +66,5 @@ not on movement. `FarmMap` exposes them as `data-hub-peers` for e2e tests.
 - No chat, emotes, or profile cards.
 - No interest management; everyone in an area receives every presence update.
 - No persistence of player positions across sessions or server restarts.
+- Voice chat rides a separate `voice:hub:<area>` channel (see
+  `notes/voice-chat.md`); presence positions feed its proximity attenuation.

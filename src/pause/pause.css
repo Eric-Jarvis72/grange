@@ -121,6 +121,42 @@
 	transform: none;
 }
 
+.pause-voice {
+	display: flex;
+	flex-direction: column;
+	gap: 0.35rem;
+	padding: 0.45rem 0.5rem;
+	border: 3px solid #3c2412;
+	border-radius: 0.2rem;
+	background: rgba(77, 47, 24, 0.4);
+}
+
+.pause-voice-title {
+	font-family: var(--font-display);
+	font-size: 0.78rem;
+	letter-spacing: 0.08em;
+	text-transform: uppercase;
+	color: #f0c040;
+	text-shadow: 1px 1px 0 #2b1709;
+}
+
+.pause-voice-note {
+	margin: 0;
+	font-size: 0.72rem;
+	font-weight: 700;
+	color: #fff6e5;
+}
+
+.pause-voice-actions {
+	display: flex;
+	gap: 0.4rem;
+}
+
+.pause-voice-actions .pause-button {
+	flex: 1;
+	font-size: 0.8rem;
+}
+
 .pause-note {
 	margin: 0;
 	text-align: center;

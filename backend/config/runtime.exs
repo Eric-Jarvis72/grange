@@ -37,6 +37,17 @@ if config_env() == :prod do
   config :grange, :app_url, System.get_env("APP_URL") || "https://#{host}"
 end
 
+# Voice chat ICE servers. STUN works on most networks; TURN is the fallback for
+# strict/symmetric NATs. Both are read from the deploy environment so relay
+# credentials never ship in the SPA bundle.
+config :grange, :voice,
+  stun_urls:
+    (System.get_env("STUN_URLS") || "stun:stun.l.google.com:19302,stun:stun1.l.google.com:19302")
+    |> String.split(",", trim: true),
+  turn_url: System.get_env("TURN_URL"),
+  turn_username: System.get_env("TURN_USERNAME"),
+  turn_credential: System.get_env("TURN_CREDENTIAL")
+
 # Development defaults to the console mailer so verification/reset links can be
 # read back from GET /api/auth/mailbox (the e2e tests rely on this). When the
 # Mailtrap credentials below are present, real mail is sent instead, so the

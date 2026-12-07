@@ -14,8 +14,14 @@ export const test = base.extend<MultiplayerFixtures>({
 	twoPlayers: async ({ browser }, use) => {
 		const contexts: BrowserContext[] = [];
 		await use(async () => {
-			const first = await openPlayer(() => browser.newContext(), contexts);
-			const second = await openPlayer(() => browser.newContext(), contexts);
+			const first = await openPlayer(
+				() => browser.newContext({ permissions: ["microphone"] }),
+				contexts,
+			);
+			const second = await openPlayer(
+				() => browser.newContext({ permissions: ["microphone"] }),
+				contexts,
+			);
 			return [first, second];
 		});
 		for (const context of contexts) await context.close();
