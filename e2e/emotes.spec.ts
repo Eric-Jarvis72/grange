@@ -14,8 +14,10 @@ test("players see each other's emotes in a hub", async ({ twoPlayers }) => {
 	const emoterName = uniqueName("Emoter");
 	const watcherName = uniqueName("Watcher");
 
-	await registerFast(emoter, emoterName, { area: "marketplace" });
-	await registerFast(watcher, watcherName, { area: "marketplace" });
+	// Main hides accounts without a train from hub presence, so both players
+	// need one before either can see the other in the marketplace.
+	await registerFast(emoter, emoterName, { area: "marketplace", train: true });
+	await registerFast(watcher, watcherName, { area: "marketplace", train: true });
 
 	await waitForHubPeer(emoter, watcherName);
 	await waitForHubPeer(watcher, emoterName);

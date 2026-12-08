@@ -120,6 +120,12 @@ export interface RegisterFastOptions {
 	 * Use it when the test has to read a prompt with a narrow radius.
 	 */
 	walk?: "normal";
+	/**
+	 * Unlock the train before booting the world. Accounts without a train are
+	 * hidden from hub presence, so any spec that reads another player in a hub
+	 * needs one first.
+	 */
+	train?: boolean;
 }
 
 /**
@@ -158,6 +164,7 @@ export async function registerFast(
 		);
 	}
 
+	if (options.train) await unlockTrain(page);
 	await page.goto(worldUrl(options.area, options.walk));
 	await waitForWorld(page);
 	return username;

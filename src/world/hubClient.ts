@@ -50,7 +50,7 @@ export function joinHub(next: HubArea): void {
 			if (channel !== joinedChannel) return;
 			joined = true;
 			peers.attach(joinedChannel);
-			attachEmotes(joinedChannel);
+			attachEmotes(joinedChannel, "hub");
 			if (latest) send(latest.x, latest.y, true);
 		})
 		.receive("error", () => {
@@ -68,7 +68,7 @@ export function leaveHub(): void {
 	lastSent = null;
 	latest = null;
 	peers.detach();
-	detachEmotes();
+	detachEmotes("hub");
 	leaving?.leave();
 }
 
