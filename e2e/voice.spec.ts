@@ -23,8 +23,10 @@ test("two hub players join voice and use push-to-talk", async ({
 	const aliceName = uniqueName("VoiceAlice");
 	const bobName = uniqueName("VoiceBob");
 
-	await registerFast(alice, aliceName, { area: "marketplace" });
-	await registerFast(bob, bobName, { area: "marketplace" });
+	// The storyline gate in main hides untrained players from hub presence, so
+	// both accounts need a train before they can see each other.
+	await registerFast(alice, aliceName, { area: "marketplace", train: true });
+	await registerFast(bob, bobName, { area: "marketplace", train: true });
 	await waitForHubPeer(alice, bobName);
 	await waitForHubPeer(bob, aliceName);
 
@@ -38,14 +40,14 @@ test("two hub players join voice and use push-to-talk", async ({
 		await page.keyboard.press("Escape");
 	}
 
-	await expect(alice.locator(".farm-map-page")).toHaveAttribute(
-		"data-voice-state",
-		"live",
-	);
-	await expect(bob.locator(".farm-map-page")).toHaveAttribute(
-		"data-voice-state",
-		"live",
-	);
+	// getUserMedia settles a beat after the toggle click, and a loaded runner
+	// can take longer than the default attribute timeout.
+	await expect
+		.poll(() => attr(alice, "data-voice-state"), { timeout: 20_000 })
+		.toBe("live");
+	await expect
+		.poll(() => attr(bob, "data-voice-state"), { timeout: 20_000 })
+		.toBe("live");
 
 	await expect
 		.poll(() => attr(alice, "data-voice-peers"), { timeout: 15_000 })
