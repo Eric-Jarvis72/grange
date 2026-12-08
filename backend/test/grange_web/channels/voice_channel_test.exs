@@ -30,6 +30,9 @@ defmodule GrangeWeb.VoiceChannelTest do
 
   defp join_farm_voice(username, owner) do
     socket = signed_socket(username)
+    # Since the storyline gate landed in main, a visitor needs their own train
+    # unlocked before the farm channel will admit them.
+    set_farm!(username, land_level: 4, has_train: true)
     {:ok, _reply, socket} = subscribe_and_join(socket, GrangeWeb.FarmChannel, "farm:#{owner}")
 
     {:ok, reply, socket} =
