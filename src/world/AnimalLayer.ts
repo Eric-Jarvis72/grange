@@ -25,7 +25,8 @@ interface AnimalState {
 }
 
 // Keep the animal's feet away from the front rail of its ground tile.
-const center = (x: number, y: number) => ex.vec(x * TILE_SIZE + 32, y * TILE_SIZE + 40);
+const center = (x: number, y: number) =>
+	ex.vec(x * TILE_SIZE + 32, y * TILE_SIZE + 40);
 
 /** Keeps one actor per animal and saves completed tile crossings. */
 export class AnimalLayer {
@@ -84,8 +85,11 @@ export class AnimalLayer {
 	at(pos: ex.Vector): PlacedAnimal | null {
 		const animal = this.animals.find(({ actor, home }) => {
 			const width = home.species === "hen" ? 48 : 58;
-			return Math.abs(actor.pos.x - pos.x) < width / 2 &&
-				pos.y >= actor.pos.y - width && pos.y <= actor.pos.y;
+			return (
+				Math.abs(actor.pos.x - pos.x) < width / 2 &&
+				pos.y >= actor.pos.y - width &&
+				pos.y <= actor.pos.y
+			);
 		});
 		return animal?.saved ?? null;
 	}
@@ -109,7 +113,11 @@ export class AnimalLayer {
 		}
 		const choice = Math.random();
 		if (choice < 0.5 && this.startWalk(animal)) return;
-		this.begin(animal, choice < 0.78 ? "feed" : "rest", choice < 0.78 ? 1600 : 2600);
+		this.begin(
+			animal,
+			choice < 0.78 ? "feed" : "rest",
+			choice < 0.78 ? 1600 : 2600,
+		);
 	}
 
 	private startWalk(animal: AnimalState): boolean {
@@ -117,7 +125,12 @@ export class AnimalLayer {
 		if (!farm || !this.blocks || !this.canMove() || animal.saving) return false;
 		const currentX = Math.floor(animal.actor.pos.x / TILE_SIZE);
 		const currentY = Math.floor(animal.actor.pos.y / TILE_SIZE);
-		const directions = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+		const directions = [
+			[1, 0],
+			[-1, 0],
+			[0, 1],
+			[0, -1],
+		];
 		const start = Math.floor(Math.random() * directions.length);
 		for (let offset = 0; offset < directions.length; offset += 1) {
 			const [dx, dy] = directions[(start + offset) % directions.length];
@@ -140,9 +153,12 @@ export class AnimalLayer {
 		}
 		// If fenced in or surrounded, the animal can still pace within its tile.
 		if (!ownsFarmTile(currentX, currentY, farm.land_level ?? 0)) return false;
-		animal.target = center(currentX, currentY).add(ex.vec(
-			Math.round((Math.random() - 0.5) * 24), Math.round((Math.random() - 0.5) * 18),
-		));
+		animal.target = center(currentX, currentY).add(
+			ex.vec(
+				Math.round((Math.random() - 0.5) * 24),
+				Math.round((Math.random() - 0.5) * 18),
+			),
+		);
 		animal.walkFrom = null;
 		this.begin(animal, "walk", 0);
 		return true;
@@ -208,8 +224,11 @@ export class AnimalLayer {
 	}
 
 	private paint(animal: AnimalState): void {
-		const frames = animalAnimationFrames[animal.home.species as AnimalId][animal.phase];
-		const frame = Math.floor(animal.elapsed / (animal.phase === "walk" ? 130 : 260)) % frames.length;
+		const frames =
+			animalAnimationFrames[animal.home.species as AnimalId][animal.phase];
+		const frame =
+			Math.floor(animal.elapsed / (animal.phase === "walk" ? 130 : 260)) %
+			frames.length;
 		const key = `${animal.phase}:${frame}:${animal.facingRight}`;
 		if (animal.painted === key) return;
 		animal.painted = key;

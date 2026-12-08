@@ -96,6 +96,9 @@ export interface ActiveFarm {
 	is_public: boolean;
 	/** Whether visitors may farm, build fences/gates, and move props. */
 	visitor_edit: boolean;
+	sign_text: string;
+	/** Whether this farm owns a train (unlocked via the introductory storyline). */
+	has_train?: boolean;
 	fences: Array<{ x: number; y: number }>;
 	fence_count: number;
 	gates: FenceGate[];
@@ -142,7 +145,14 @@ export type FarmPropAction =
 	| { kind: "place"; asset: string; x: number; y: number };
 
 /** Where the farmhand's starter quest stands. */
-export type NpcStage = "intro" | "tomatoes" | "supplies" | "complete";
+export type NpcStage =
+	| "intro"
+	| "tomatoes"
+	| "supplies"
+	| "complete"
+	| "casino_directed"
+	| "poker_won"
+	| "unlocked";
 
 /** The owner's farmhand quest progress, sent with the farm join reply. */
 export interface NpcQuestStatus {
@@ -177,6 +187,8 @@ export interface FarmSummary {
 	tomatoes: number;
 	/** Whether the farm currently accepts visitors. */
 	is_public: boolean;
+	/** Whether the farm has unlocked the train. */
+	has_train?: boolean;
 }
 
 /** A player's request to act on a tile of their own farm. */

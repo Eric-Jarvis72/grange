@@ -1,4 +1,4 @@
-import type { Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import type { WorldSceneName } from "../../src/world/WalkingScene";
 
 export const BASE = process.env.E2E_BASE_URL ?? "http://localhost:3201";
@@ -182,4 +182,10 @@ export async function login(
 	await page.waitForURL(`${BASE}/`);
 	await page.getByTestId("menu-user").waitFor();
 	await enterFarm(page);
+}
+
+/** Unlocks the train for the signed-in account via the dev-only endpoint. */
+export async function unlockTrain(page: Page): Promise<void> {
+	const response = await page.request.post(`${BASE}/api/dev/train`);
+	expect(response.ok()).toBe(true);
 }

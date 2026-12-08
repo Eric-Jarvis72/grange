@@ -89,10 +89,12 @@ export function useWorldTravel({
 
 	const openTravelMenu = useCallback(
 		(location: TrainLocation, onCancel: () => void) => {
+			const hasTrain = useGameStore.getState().activeFarm?.has_train !== false;
 			const options = trainDestinations(
 				location,
 				useGameStore.getState().farms,
 				username,
+				hasTrain,
 			).map((destination) => ({
 				id: destination.id,
 				label: destination.label,

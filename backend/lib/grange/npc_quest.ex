@@ -9,10 +9,10 @@ defmodule Grange.NpcQuest do
   for is accepted, and the amount is always ten.
   """
 
-  alias Grange.{Barn, Crops, NpcQuestRecord, Repo, User}
+  alias Grange.{Barn, Crops, FarmBroadcast, FarmRecord, FarmStore, NpcQuestRecord, Repo, User}
 
   @goal 10
-  @stages ~w(intro tomatoes supplies complete)
+  @stages ~w(intro tomatoes supplies complete casino_directed poker_won unlocked)
   @sellable ~w(tomato lettuce wheat)
   @counter_crops %{
     "tomato" => :tomatoes_sold,
@@ -30,6 +30,29 @@ defmodule Grange.NpcQuest do
     row = ensure(owner)
     row = if row.stage == "intro", do: update_row(row, %{stage: "tomatoes"}), else: row
     view(row)
+  end
+
+  @doc "Advances the storyline stage."
+  @spec advance_stage(String.t(), String.t()) :: {:ok, map()} | {:error, String.t()}
+  def advance_stage(owner, stage) when stage in @stages do
+    row = ensure(owner)
+    row = update_row(row, %{stage: stage})
+    {:ok, view(row)}
+  end
+
+  def advance_stage(_owner, _stage), do: {:error, "unknown stage"}
+
+  @doc "Unlocks the train for the farm and completes the storyline."
+  @spec unlock_train(String.t()) :: {:ok, %{farm: map(), npc: map()}} | {:error, String.t()}
+  def unlock_train(owner) do
+    Repo.transaction(fn ->
+      farm = Repo.get!(FarmRecord, owner)
+      farm |> Ecto.Changeset.change(has_train: true) |> Repo.update!()
+      row = ensure(owner)
+      row = update_row(row, %{stage: "unlocked"})
+      FarmBroadcast.change(owner)
+      %{farm: FarmStore.view(owner), npc: view(row)}
+    end)
   end
 
   @doc """

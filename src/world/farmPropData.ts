@@ -7,15 +7,25 @@ import {
 	type MovablePropKey,
 } from "./mapData";
 
-export interface PlacedFarmProp extends MapProp { index: number }
+export interface PlacedFarmProp extends MapProp {
+	index: number;
+}
 type Override = ActiveFarm["prop_overrides"][number];
 
 /** Apply per-farm overrides to the shared starter layout; the train stays fixed. */
-export function placedFarmProps(overrides: Override[]): PlacedFarmProp[] {
+export function placedFarmProps(
+	overrides: Override[],
+	hasTrain = true,
+): PlacedFarmProp[] {
 	const byIndex = new Map(overrides.map((change) => [change.index, change]));
 	const starter = props.flatMap((original, index) => {
+		if (original.asset === "starter-train" && !hasTrain) return [];
 		const change = byIndex.get(index);
-		if (!change || original.asset === "starter-train" || change.asset !== original.asset)
+		if (
+			!change ||
+			original.asset === "starter-train" ||
+			change.asset !== original.asset
+		)
 			return [{ ...original, index }];
 		if (change.carried) return [];
 		return [{ ...original, x: change.x, y: change.y, index }];

@@ -1,15 +1,7 @@
+import type { HandCategory } from "../../shared/casino";
 import type { Card, Rank } from "./blackjack";
 
-export type HandCategory =
-	| "highCard"
-	| "pair"
-	| "twoPair"
-	| "trips"
-	| "straight"
-	| "flush"
-	| "fullHouse"
-	| "quads"
-	| "straightFlush";
+export type { HandCategory };
 
 const CATEGORY_RANK: Record<HandCategory, number> = {
 	highCard: 0,
@@ -122,9 +114,7 @@ export function evaluate5(cards: readonly Card[]): HandScore {
 	const groups = [...counts.entries()].sort(
 		(a, b) => b[1] - a[1] || b[0] - a[0],
 	);
-	const high = straightHigh(
-		[...counts.keys()].sort((a, b) => b - a),
-	);
+	const high = straightHigh([...counts.keys()].sort((a, b) => b - a));
 
 	if (isFlush && high) return { category: "straightFlush", tiebreak: [high] };
 	if (groups[0][1] === 4) {

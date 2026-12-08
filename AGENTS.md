@@ -96,6 +96,7 @@ client-only. See [Known gaps](#14-known-gaps-and-inconsistencies).
 | Language/runtime | Elixir (`~> 1.14`; CI uses OTP 28 / Elixir 1.20) |
 | Web | Phoenix 1.7, Bandit adapter |
 | Realtime | Phoenix Channels + PubSub |
+| Casino tables | Server-authoritative GenServers + `table:*` channels |
 | Persistence | Ecto SQL + `ecto_sqlite3` (SQLite) |
 | Passwords | Argon2 (`argon2_elixir`) |
 | JSON | Jason |
@@ -438,6 +439,28 @@ underlying room (`voice:hub:marketplace`, `voice:hub:casino`,
 
 See `notes/voice-chat.md` for the design, client flow, and test coverage.
 
+#### `table:blackjack` / `table:poker`
+
+The two seat-based casino games are **server-authoritative**. One global,
+in-memory GenServer per table (`Grange.Casino.Table`, started in the supervision
+tree) owns the deck, seats, and turn order, and settles each hand against the
+wallet through `Grange.Casino.Wallet`.
+
+- Join requires a signed-in socket and takes a seat; the join reply is
+  `%{snapshot: <view>}` and every later `tableUpdate` push carries the same
+  shape.
+- A single client event, `action` (`%{"action" => name, ...}`), drives the
+  table: `bet`/`deal`/`hit`/`stand`/`double`/`split`/`surrender`/`nextHand`
+  for blackjack and `start`/`fold`/`check`/`call`/`raise` for poker.
+- `TableChannel.handle_out/3` redacts the broadcast per recipient, so a player
+  only ever receives their own hole cards.
+- The viewer's wallet `balance` rides in the snapshot; the client mirrors it
+  with `economy.setBalance` (no delta), so the casino no longer trusts a
+  client-supplied balance change.
+- Roulette and slots remain client-side; only their wallet delta is synced.
+
+See `notes/casino-multiplayer.md` for the full protocol and rules.
+
 ### 5.7 Farm action round trip
 
 1. Hotbar selection determines the held `ItemId` (`src/inventory/inventoryStore.ts`).
@@ -472,8 +495,10 @@ The farm is **server-authoritative**. There are no optimistic tile updates.
 - `getBalance()`, `setBalance(n)`, `subscribe(cb)`, `useEconomyBalance()`
 - `buy(cost)`, `sell(earnings)` — validate finite, non-negative amounts, update
   the local balance, notify listeners, and fire `onChange(delta)`
-- `withdrawChips(amount)` / `depositChips(amount)` — aliases used by casino
-  tables
+- `withdrawChips(amount)` / `depositChips(amount)` — aliases used by the
+  client-side casino games (roulette and slots). The server-authoritative
+  poker/blackjack tables settle server-side and mirror their snapshot balance
+  through `setBalance` instead.
 
 `src/auth.ts` registers `saveBalanceDelta` as `onChange`, so every successful
 buy/sell POSTs `{delta}` to `/api/economy/transaction`. The server clamps the
@@ -684,7 +709,8 @@ See `notes/chat.md` for the client flow and test coverage.
 │       ├── NpcTradeWindow / useNpcTrade / npcStore / npcSocket
 │       ├── marketData / useFarmMarket / MarketWindow / seedShop
 │       ├── realtor* / RealtorWindow ← market-style brewery listing
-│       ├── blackjack*, poker*, roulette*, slots* ← client-side casino games
+│       ├── blackjack* / poker* / tableClient / *Overlay / *Seat ← casino games
+│       ├── roulette* / slots* ← client-side casino games
 │       ├── resources.ts / *Resources.ts ← Excalibur image sources
 │       ├── worldAssets.ts     ← per-scene image groups + lazy loading
 │       ├── voice/             ← WebRTC controller, peers, audio, HUD, proximity
@@ -710,6 +736,10 @@ See `notes/chat.md` for the client flow and test coverage.
 │   │   ├── crops.ex           ← Elixir mirror of crop registry/mechanics
 │   │   ├── farm_action.ex     ← action opts + payload normalising
 │   │   ├── farm_catalyst.ex / farm_catalysts.ex ← pending overnight catalysts
+│   │   ├── casino/{cards,poker_hand}.ex ← card + hand rules
+│   │   ├── casino/{blackjack,blackjack_deal,blackjack_view}.ex ← multi-seat blackjack
+│   │   ├── casino/{poker,poker_state,poker_view}.ex ← multi-seat Texas Hold'em
+│   │   ├── casino/{wallet,table}.ex ← server-side chips + table GenServer
 │   │   ├── farm_broadcast.ex  ← farm/lobby/catalyst PubSub fan-out
 │   │   ├── barn.ex / barn_item.ex
 │   │   ├── barn_storage.ex / barn_ledger.ex ← storage map + move into/out of ledgers
@@ -725,6 +755,7 @@ See `notes/chat.md` for the client flow and test coverage.
 │   │   ├── user_socket.ex     ← token auth in connect params
 │   │   ├── presence.ex        ← ephemeral hub/farm presence tracker
 │   │   ├── channels/{lobby,farm,hub,chat,voice}_channel.ex
+│   │   ├── channels/table_channel.ex ← server-authoritative casino tables
 │   │   └── controllers/{auth,economy,health,page,dev,fallback,voice}_controller.ex
 │   ├── priv/repo/migrations/  ← auto-run on boot
 │   └── test/                  ← ExUnit + support helpers + Credo checks
@@ -1465,9 +1496,9 @@ reason (the repo already has one for a deliberate hook dependency).
   lines. `chat.spec.ts` covers town rooms across deep-linked areas, farm
   delivery, leaving a room, the typing freeze, and `[GRANGE]` notices. It uses
   `test.setTimeout(240_000)` because the farm case rides the train twice.
-- One spec file per feature, not per overlay: `casino.spec.ts` is four
-  deep-linked tests (one per table), not four files that each re-walk the
-  world.
+- One spec file per feature, not per overlay: `casino.spec.ts` deep-links into
+  the casino for the solo games and seats two isolated players for the shared
+  poker table, rather than four files that each re-walk the world.
 - e2e runs against the **built** SPA served by Phoenix on port 3201, not Vite.
 - `pnpm test:e2e` runs `vite build` first. If you changed frontend code, do not
   run Playwright without rebuilding.
@@ -1608,11 +1639,17 @@ runs Gitleaks.
 
 ### 11.8 Add or change a casino game
 
-- Pure game rules live in `blackjack.ts`/`blackjackGame.ts`,
-  `poker*.ts`, `roulette*.ts`, `slots*.ts`.
-- React overlays live in the matching `*Overlay.tsx`.
-- Wallet transfers go through `EconomyManager.withdrawChips` /
-  `depositChips` so balance changes sync to the account.
+- Poker and blackjack are **server-authoritative** (see
+  `notes/casino-multiplayer.md`): the pure engines and per-viewer views live in
+  `backend/lib/grange/casino/`, the GenServer wrapper is `casino/table.ex`, and
+  the channel is `grange_web/channels/table_channel.ex`.
+- Keep the Elixir engine and the (now test-only) TypeScript engine in
+  `src/world/blackjack*` / `src/world/poker*` in sync, and add new wire fields
+  to `shared/casino.ts`.
+- The SPA renders snapshots in `*Overlay.tsx` / `*Seat.tsx` and emits through
+  `src/world/tableClient.ts`; never move chips client-side.
+- Roulette and slots remain client-side; their wallet transfers go through
+  `EconomyManager.withdrawChips` / `depositChips`.
 - Keep RNG/deck injection for deterministic tests.
 - Add `data-testid` to any new controls; e2e specs exist for all four games.
 
@@ -1768,6 +1805,15 @@ runs Gitleaks.
     the microphone without the Enable Voice click, never route audio through
     the game server, and never trust a client-supplied sender. TURN credentials
     live in server env and are served by `/api/voice/ice`, not the bundle.
+47. **The casino tables are server-authoritative and global.** `Grange.Casino`
+    owns the decks, seats, and turn order and settles hands against
+    `users.balance` itself. The client only renders snapshots and never moves
+    chips; the viewer's balance arrives in the snapshot and is mirrored with
+    `economy.setBalance` (no delta). Roulette and slots are still client-side.
+48. **The casino tables are in-memory singletons.** One GenServer per game
+    (`"blackjack"`, `"poker"`) is started in the supervision tree and reset on
+    node restart; there is no casino table in SQLite. Tests reset them with
+    `Grange.Casino.Table.reset/1`.
 
 ---
 
@@ -1822,8 +1868,10 @@ them silently as part of an unrelated change; mention them in the PR.
   market's stock cap and server pricing.
 - `User.createdAt` in `shared/auth.ts` does not match the server payload.
 - The economy trusts client-supplied deltas; it is a game, not a ledger.
-- Casino games are entirely client-side; only the resulting wallet delta is
-  synced.
+- Roulette and slots are entirely client-side; only the resulting wallet delta
+  is synced. Poker and blackjack are server-authoritative (see
+  `notes/casino-multiplayer.md`); poker uses a single pot with no side pots,
+  capping raises to the smallest live stack.
 - The farm’s rendered field is a small patch, but the server accepts a 15×15
   action area.
 - Hub avatars do not collide with each other or with the local player.
@@ -1862,6 +1910,7 @@ them silently as part of an unrelated change; mention them in the PR.
 - `notes/hub-multiplayer.md` — hub channel, presence, rendering, tuning.
 - `notes/farm-multiplayer.md` — farm settings, visitor rules, farm presence.
 - `notes/voice-chat.md` — WebRTC voice rooms, signaling, PTT, ICE/TURN, tests.
+- `notes/casino-multiplayer.md` — server-authoritative poker/blackjack tables.
 - `notes/npc-tutorial.md` — farmhand quest stages, prices, and test hook.
 - `notes/change-policy.md` — branch/PR/review policy.
 - `notes/WireFrameLayout.md` — HUD/menu/inventory layout intent.

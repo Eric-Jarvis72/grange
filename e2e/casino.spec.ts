@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import {
 	expectArea,
 	holdKeys,
+	multiplayerTest,
 	registerFast,
 	uniqueName,
 	useDoor,
@@ -39,29 +40,45 @@ test("blackjack deals a hand", async ({ page }) => {
 	);
 });
 
-test("poker posts the blinds and deals hole cards", async ({ page }) => {
-	await registerFast(page, uniqueName("Shark"), CASINO);
+multiplayerTest("poker seats two players and deals a shared hand", async ({
+	twoPlayers,
+}) => {
+	test.setTimeout(180_000);
 
-	// Poker is west of the blackjack table, but a diagonal walk slides along the
-	// poker table's right edge just outside its 115px radius. Anchor the height
-	// on the blackjack row first (its table stops the player), then walk west
-	// along that row until the poker radius catches.
-	await walkUntilPrompt(page, ["s"], "play blackjack", 20_000);
-	await holdKeys(page, ["s"], 150);
-	await walkUntilPrompt(page, ["a"], "play poker", 20_000);
-	await useDoor(page);
+	// Poker is a multiplayer table: one account alone cannot start a hand, so
+	// this test seats two isolated players on the same shared table.
+	const [alice, bob] = await twoPlayers();
+	await registerFast(alice, uniqueName("SharkA"), CASINO);
+	await registerFast(bob, uniqueName("SharkB"), CASINO);
 
-	const poker = page.getByTestId("poker-overlay");
+	// Poker is west of the blackjack table; anchor the height on the blackjack
+	// row first, then walk west along it into the poker radius.
+	await walkUntilPrompt(alice, ["s"], "play blackjack", 20_000);
+	await holdKeys(alice, ["s"], 150);
+	await walkUntilPrompt(alice, ["a"], "play poker", 20_000);
+	await useDoor(alice);
+
+	await walkUntilPrompt(bob, ["s"], "play blackjack", 20_000);
+	await holdKeys(bob, ["s"], 150);
+	await walkUntilPrompt(bob, ["a"], "play poker", 20_000);
+	await useDoor(bob);
+
+	const poker = alice.getByTestId("poker-overlay");
 	await expect(poker).toBeVisible();
-	await expect(page.getByTestId("poker-deal")).toBeVisible();
-	await page.getByTestId("poker-deal").click();
-	await expect(page.getByTestId("poker-pot")).toContainText("15");
+	// Both seats are in before the hand starts, so Deal is offered.
+	await expect(alice.getByTestId("poker-deal")).toBeVisible({ timeout: 20_000 });
+	await alice.getByTestId("poker-deal").click();
+	await expect(alice.getByTestId("poker-pot")).toContainText("15");
 	await expect(
-		page.getByTestId("poker-player-hand").locator('[role="img"]'),
+		alice.getByTestId("poker-player-hand").locator('[role="img"]'),
 	).toHaveCount(2);
-	await page.getByTestId("poker-close").click();
+	// The table is shared: both players see the same pot.
+	await expect(bob.getByTestId("poker-pot")).toContainText("15");
+
+	await alice.getByTestId("poker-close").click();
+	await bob.getByTestId("poker-close").click();
 	await expect(poker).toHaveCount(0);
-	await expect(page.getByTestId("travel-prompt")).toContainText("play poker");
+	await expect(alice.getByTestId("travel-prompt")).toContainText("play poker");
 });
 
 test("roulette takes a bet and settles a spin", async ({ page }) => {

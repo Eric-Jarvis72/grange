@@ -170,7 +170,11 @@ export function SlotsOverlay({ onClose }: SlotsOverlayProps) {
 			: "No win";
 
 	return (
-		<div className="sl-overlay" data-testid="slots-overlay" data-phase={snapshot.phase}>
+		<div
+			className="sl-overlay"
+			data-testid="slots-overlay"
+			data-phase={snapshot.phase}
+		>
 			<div className="sl-panel" role="dialog" aria-label="Slot machine">
 				{spinError && <p role="alert">{spinError}</p>}
 				<header className="sl-header">

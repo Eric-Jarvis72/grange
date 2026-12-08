@@ -40,6 +40,7 @@ export interface FarmAck extends Ack {
 /** Reply to a successful farm action, carrying authoritative seed state. */
 export interface FarmActionAck extends Ack {
 	seeds?: Record<string, number>;
+	farm?: ActiveFarm;
 	npc?: NpcQuestStatus;
 	balance?: number;
 }
@@ -56,8 +57,9 @@ export interface CatalystAck extends Ack {
 }
 
 export interface FarmSettings {
-	is_public: boolean;
-	visitor_edit: boolean;
+	is_public?: boolean;
+	visitor_edit?: boolean;
+	sign_text?: string;
 }
 
 /** The lobby channel is shared by the whole app; farm visits live in farmSocket. */

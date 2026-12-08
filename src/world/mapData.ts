@@ -36,11 +36,20 @@ export function farmBounds(level: number) {
 		maxRow: FARM_WORLD_MAX_ROW,
 	};
 }
-export function ownsFarmTile(column: number, row: number, level: number): boolean {
+export function ownsFarmTile(
+	column: number,
+	row: number,
+	level: number,
+): boolean {
 	const bounds = farmBounds(level);
-	return Number.isInteger(column) && Number.isInteger(row) &&
-		column >= bounds.minColumn && column <= bounds.maxColumn &&
-		row >= bounds.minRow && row <= 9;
+	return (
+		Number.isInteger(column) &&
+		Number.isInteger(row) &&
+		column >= bounds.minColumn &&
+		column <= bounds.maxColumn &&
+		row >= bounds.minRow &&
+		row <= 9
+	);
 }
 
 export type TerrainKey =
@@ -161,8 +170,9 @@ export function isNearFarmTrain(x: number, y: number): boolean {
 		FARM_TRAIN_STOP.x,
 		Math.min(x, FARM_TRAIN_ENGINE_STOP.x),
 	);
-	return Math.hypot(x - nearestX, y - FARM_TRAIN_STOP.y) <=
-		MAX_INTERACTION_DISTANCE;
+	return (
+		Math.hypot(x - nearestX, y - FARM_TRAIN_STOP.y) <= MAX_INTERACTION_DISTANCE
+	);
 }
 
 /** Edit these rules to redraw the 64px terrain grid. */

@@ -7,6 +7,7 @@ import {
 	registerFast,
 	rideTrain,
 	uniqueName,
+	unlockTrain,
 	useDoor,
 	waitForTrainStop,
 	waitForWorld,
@@ -202,6 +203,7 @@ test("the farm map is closed to visitors without a session", async ({
 
 test("selling a harvested tomato credits the wallet", async ({ page }) => {
 	await registerFast(page, uniqueName("Trader"));
+	await unlockTrain(page);
 	await expect(page).toHaveURL(/\/world$/);
 	await expect(page.getByTestId("farm-hud")).toBeVisible();
 

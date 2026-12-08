@@ -96,8 +96,18 @@ export default function Dashboard() {
 											</div>
 											<button
 												type="button"
+												disabled={mine?.has_train === false}
+												title={
+													mine?.has_train === false
+														? "Obtain the train to visit other farms"
+														: undefined
+												}
 												onClick={() => navigate(`/farms/${f.owner}`)}
-												className="grange-btn px-3 py-1.5 text-xs"
+												className={`grange-btn px-3 py-1.5 text-xs ${
+													mine?.has_train === false
+														? "cursor-not-allowed opacity-40"
+														: ""
+												}`}
 											>
 												Visit
 											</button>

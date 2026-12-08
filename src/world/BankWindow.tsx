@@ -6,12 +6,24 @@ import { LAND_PRICES } from "./mapData";
 import { useEconomyBalance } from "./useEconomy";
 import "./bank.css";
 
-interface Props { desk: BankDesk; isOwner: boolean; onClose: () => void }
+interface Props {
+	desk: BankDesk;
+	isOwner: boolean;
+	onClose: () => void;
+}
 
-interface BankTier { min_balance: number; rate: number }
+interface BankTier {
+	min_balance: number;
+	rate: number;
+}
 interface BankInfo {
-	ok: boolean; error?: string; balance?: number; bank_balance?: number;
-	interest_rate?: number; next_tier?: BankTier | null; land_level?: number;
+	ok: boolean;
+	error?: string;
+	balance?: number;
+	bank_balance?: number;
+	interest_rate?: number;
+	next_tier?: BankTier | null;
+	land_level?: number;
 }
 
 export function BankWindow({ desk, isOwner, onClose }: Props) {
@@ -40,7 +52,8 @@ export function BankWindow({ desk, isOwner, onClose }: Props) {
 		void fetch("/api/bank/balance", { credentials: "same-origin" })
 			.then((response) => response.json())
 			.then((data: BankInfo) => {
-				if (data.ok && data.bank_balance !== undefined) setSavings(data.bank_balance);
+				if (data.ok && data.bank_balance !== undefined)
+					setSavings(data.bank_balance);
 				if (data.interest_rate !== undefined) setInterest(data.interest_rate);
 				if (data.next_tier !== undefined) setNextTier(data.next_tier);
 			})
@@ -68,12 +81,18 @@ export function BankWindow({ desk, isOwner, onClose }: Props) {
 		setBusy(true);
 		setMessage(null);
 		try {
-			const response = await fetch(kind === "land" ? "/api/land/buy" : "/api/bank/transfer", {
-				method: "POST", credentials: "same-origin",
-				headers: { "Content-Type": "application/json" },
-				body: JSON.stringify(kind === "land" ? {} : { direction: kind, amount: value }),
-			});
-			const result = await response.json() as BankInfo;
+			const response = await fetch(
+				kind === "land" ? "/api/land/buy" : "/api/bank/transfer",
+				{
+					method: "POST",
+					credentials: "same-origin",
+					headers: { "Content-Type": "application/json" },
+					body: JSON.stringify(
+						kind === "land" ? {} : { direction: kind, amount: value },
+					),
+				},
+			);
+			const result = (await response.json()) as BankInfo;
 			if (!response.ok || !result.ok || result.balance === undefined) {
 				setMessage(result.error ?? "Transaction failed.");
 				return;
@@ -83,11 +102,19 @@ export function BankWindow({ desk, isOwner, onClose }: Props) {
 			applyInfo(result);
 			if (result.land_level !== undefined) {
 				const state = useGameStore.getState();
-				if (state.activeFarm) state.setActiveFarm({ ...state.activeFarm,
-					land_level: result.land_level });
+				if (state.activeFarm)
+					state.setActiveFarm({
+						...state.activeFarm,
+						land_level: result.land_level,
+					});
 			}
-			setMessage(kind === "land" ? "New farmland unlocked! Return to your farm to use it."
-				: kind === "deposit" ? "Deposit complete." : "Withdrawal complete.");
+			setMessage(
+				kind === "land"
+					? "New farmland unlocked! Return to your farm to use it."
+					: kind === "deposit"
+						? "Deposit complete."
+						: "Withdrawal complete.",
+			);
 		} catch {
 			setMessage("Could not reach the bank.");
 		} finally {
@@ -95,33 +122,89 @@ export function BankWindow({ desk, isOwner, onClose }: Props) {
 		}
 	}
 
-	return <div className="bank-overlay"><div className="bank-window" role="dialog" aria-modal="true"
-		aria-label={desk === "mayor" ? "Talk to mayor" : "Talk to bank teller"}>
-		<button type="button" className="bank-close" onClick={onClose} disabled={busy}>×</button>
-		<img src={`/assets/marketplace/bank/${desk}.webp`} alt="" />
-		<h2>{desk === "mayor" ? "Mayor · Land Office" : "Bank Teller"}</h2>
-		<p>Wallet: ${wallet}{desk === "teller" && ` · Savings: $${savings}`}</p>
-		{desk === "teller" && <p className="bank-interest">
-			Earning {interest}% daily{nextTier
-				? ` · $${nextTier.min_balance}+ earns ${nextTier.rate}%`
-				: " · top rate reached"}
-		</p>}
-		{desk === "teller" ? <>
-			<label htmlFor="bank-amount">Amount</label>
-			<input id="bank-amount" type="number" min="1" step="1" value={amount}
-				onChange={(event) => setAmount(event.target.value)} />
-			<div className="bank-actions">
-				<button type="button" disabled={busy || !isOwner} onClick={() => void submit("deposit")}>Deposit</button>
-				<button type="button" disabled={busy || !isOwner} onClick={() => void submit("withdraw")}>Withdraw</button>
+	return (
+		<div className="bank-overlay">
+			<div
+				className="bank-window"
+				role="dialog"
+				aria-modal="true"
+				aria-label={desk === "mayor" ? "Talk to mayor" : "Talk to bank teller"}
+			>
+				<button
+					type="button"
+					className="bank-close"
+					onClick={onClose}
+					disabled={busy}
+				>
+					×
+				</button>
+				<img src={`/assets/marketplace/bank/${desk}.webp`} alt="" />
+				<h2>{desk === "mayor" ? "Mayor · Land Office" : "Bank Teller"}</h2>
+				<p>
+					Wallet: ${wallet}
+					{desk === "teller" && ` · Savings: $${savings}`}
+				</p>
+				{desk === "teller" && (
+					<p className="bank-interest">
+						Earning {interest}% daily
+						{nextTier
+							? ` · $${nextTier.min_balance}+ earns ${nextTier.rate}%`
+							: " · top rate reached"}
+					</p>
+				)}
+				{desk === "teller" ? (
+					<>
+						<label htmlFor="bank-amount">Amount</label>
+						<input
+							id="bank-amount"
+							type="number"
+							min="1"
+							step="1"
+							value={amount}
+							onChange={(event) => setAmount(event.target.value)}
+						/>
+						<div className="bank-actions">
+							<button
+								type="button"
+								disabled={busy || !isOwner}
+								onClick={() => void submit("deposit")}
+							>
+								Deposit
+							</button>
+							<button
+								type="button"
+								disabled={busy || !isOwner}
+								onClick={() => void submit("withdraw")}
+							>
+								Withdraw
+							</button>
+						</div>
+					</>
+				) : (
+					<>
+						<p>
+							{price === undefined
+								? "You own all available parcels."
+								: `Next parcel: $${price} · ${landLevel + 1} of ${LAND_PRICES.length}`}
+						</p>
+						<p>
+							Each purchase expands the farm outward. The last parcel reaches
+							the full map border.
+						</p>
+						<button
+							type="button"
+							disabled={
+								busy || !isOwner || price === undefined || wallet < price
+							}
+							onClick={() => void submit("land")}
+						>
+							Buy land
+						</button>
+					</>
+				)}
+				{!isOwner && <p>Only the farm owner can make transactions.</p>}
+				{message && <p role="status">{message}</p>}
 			</div>
-		</> : <>
-			<p>{price === undefined ? "You own all available parcels." :
-				`Next parcel: $${price} · ${landLevel + 1} of ${LAND_PRICES.length}`}</p>
-			<p>Each purchase expands the farm outward. The last parcel reaches the full map border.</p>
-			<button type="button" disabled={busy || !isOwner || price === undefined || wallet < price}
-				onClick={() => void submit("land")}>Buy land</button>
-		</>}
-		{!isOwner && <p>Only the farm owner can make transactions.</p>}
-		{message && <p role="status">{message}</p>}
-	</div></div>;
+		</div>
+	);
 }

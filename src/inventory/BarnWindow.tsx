@@ -112,7 +112,8 @@ export function BarnWindow({ owner, onClose }: Props) {
 				</div>
 				<p className="inv-hint barn-hint">
 					Shift+click a stack to move it between the barn and your inventory ·
-					drag stacks between panels · click storage to take it back
+					Shift+E stores the selected hotbar stack · drag stacks between panels
+					· click storage to take it back
 				</p>
 				{message && (
 					<p className="barn-message" data-testid="barn-message">

@@ -19,7 +19,9 @@ defmodule Grange.FarmRecord do
     field(:animals, :map, default: %{})
     field(:land_level, :integer, default: 0)
     field(:is_public, :boolean, default: false)
+    field(:sign_text, :string, default: "")
     field(:visitor_edit, :boolean, default: false)
+    field(:has_train, :boolean, default: false)
     has_many(:tiles, Grange.Tile, foreign_key: :owner, references: :owner)
     has_many(:barn_items, Grange.BarnItem, foreign_key: :owner, references: :owner)
     timestamps(type: :utc_datetime_usec)
@@ -35,7 +37,9 @@ defmodule Grange.FarmRecord do
           animals: %{optional(String.t()) => non_neg_integer()},
           land_level: non_neg_integer(),
           is_public: boolean(),
+          sign_text: String.t(),
           visitor_edit: boolean(),
+          has_train: boolean(),
           tiles: [Grange.Tile.t()] | Ecto.Association.NotLoaded.t(),
           barn_items: [Grange.BarnItem.t()] | Ecto.Association.NotLoaded.t(),
           inserted_at: DateTime.t() | nil,

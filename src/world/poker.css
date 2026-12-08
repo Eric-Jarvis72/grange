@@ -38,3 +38,13 @@
 	border-color: #f5b82e;
 	background: rgba(245, 184, 46, 0.18);
 }
+
+.bj-seats {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.65rem;
+}
+
+.poker-opponent {
+	opacity: 0.92;
+}

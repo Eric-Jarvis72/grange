@@ -16,6 +16,7 @@ defmodule Grange.Application do
       ] ++
         ticker_children() ++
         clock_children() ++
+        casino_children() ++
         mailer_children() ++
         [GrangeWeb.Endpoint]
 
@@ -40,6 +41,19 @@ defmodule Grange.Application do
   # disabled in tests (see `start_world_clock` in config/test.exs).
   defp clock_children do
     [Grange.WorldClock, Grange.FarmPresence, Grange.SleepVotes]
+  end
+
+  # The two shared casino tables. They are global, in-memory game state like hub
+  # presence; money is settled against user balances by the table processes.
+  defp casino_children do
+    [
+      Supervisor.child_spec({Grange.Casino.Table, name: "blackjack", game: :blackjack},
+        id: :casino_blackjack
+      ),
+      Supervisor.child_spec({Grange.Casino.Table, name: "poker", game: :poker},
+        id: :casino_poker
+      )
+    ]
   end
 
   # The console mailer captures messages in an Agent so the dev mailbox

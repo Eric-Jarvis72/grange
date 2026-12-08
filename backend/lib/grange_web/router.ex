@@ -62,6 +62,7 @@ defmodule GrangeWeb.Router do
       post("/dev/admin", DevController, :promote)
       post("/dev/item", DevController, :item)
       post("/dev/dawn", DevController, :dawn)
+      post("/dev/train", DevController, :train)
       get("/auth/mailbox", AuthController, :mailbox)
     end
   end

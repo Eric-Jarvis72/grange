@@ -89,6 +89,8 @@ defmodule Grange.FarmStore do
           land_level: farm.land_level,
           is_public: farm.is_public,
           visitor_edit: farm.visitor_edit,
+          sign_text: farm.sign_text,
+          has_train: farm.has_train,
           prop_overrides: FarmProps.overrides(owner),
           prop_inventory: FarmProps.inventory(owner),
           brewery: Brewing.status(owner),

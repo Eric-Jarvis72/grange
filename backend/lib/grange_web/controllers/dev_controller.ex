@@ -116,6 +116,29 @@ defmodule GrangeWeb.DevController do
     end
   end
 
+  @doc "Unlocks the train for the signed-in player for e2e coverage."
+  def train(conn, _params) do
+    case Accounts.resolve_token(get_session(conn, @session_key)) do
+      {:ok, user} ->
+        FarmStore.ensure(user.username)
+        unlock_player_train(conn, user.username)
+
+      :error ->
+        unauthorized(conn)
+    end
+  end
+
+  defp unlock_player_train(conn, owner) do
+    case NpcQuest.unlock_train(owner) do
+      {:ok, %{farm: farm, npc: npc}} ->
+        GrangeWeb.Endpoint.broadcast("farm:" <> owner, "npcUpdate", %{npc: npc})
+        json(conn, %{ok: true, farm: farm, npc: npc})
+
+      {:error, reason} ->
+        conn |> put_status(:bad_request) |> json(%{ok: false, error: reason})
+    end
+  end
+
   defp fill_barn(_owner, nil), do: :ok
 
   defp fill_barn(owner, barn) when is_map(barn) do
