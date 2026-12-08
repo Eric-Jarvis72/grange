@@ -40,6 +40,7 @@ export {
 	tapFarmTile,
 	worldPoint,
 } from "./support/farm";
+export { emoteList, waitForEmote } from "./support/emotes";
 export {
 	enterMarketplace,
 	expectArea,

@@ -36,6 +36,24 @@ export class HorseRiding {
 		this.horses = spawnHorses(scene, obstacles, spawns);
 	}
 
+	/**
+	 * Where to draw the mounted rider, or null when nobody is riding. The
+	 * farmer is hidden while mounted, so the scene draws this instead.
+	 */
+	riderAnchor(): {
+		pos: ex.Vector;
+		side: "left" | "right";
+		moving: boolean;
+	} | null {
+		const horse = this.ridden;
+		if (!horse) return null;
+		return {
+			pos: horse.pos,
+			side: horse.currentFacing(),
+			moving: horse.isWalking(),
+		};
+	}
+
 	/** True while a horse is being ridden (the farmer is hidden). */
 	isMounted(): boolean {
 		return this.ridden !== null;

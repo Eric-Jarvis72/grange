@@ -25,6 +25,11 @@ import { updateWalkingPlayer } from "./playerMovement";
 import type { WalkObstacle } from "./walkCollisions";
 import { cameraAxis } from "./viewport";
 import { publishViewTransform } from "./viewTransform";
+import {
+	clearEmoteOnAction,
+	handleEmoteWheelInput,
+	registerLocalEmoteHandler,
+} from "./walkingEmotes";
 import { ensureSceneResources } from "./worldAssets";
 
 export type WorldArea =
@@ -96,6 +101,7 @@ export abstract class WalkingScene extends ex.Scene<SceneActivationData> {
 	protected paused = false;
 	private isHubJoined = false;
 	private hubPlayers?: HubPlayers;
+	private clearLocalEmoteHandler?: () => void;
 	private bonkFx?: BonkFx;
 	private readonly playerSpeed = 160;
 	/** Wall-clock gameplay step; see `frameClock.ts`. */
@@ -153,6 +159,7 @@ export abstract class WalkingScene extends ex.Scene<SceneActivationData> {
 		this.traveling = false;
 		this.paused = false;
 		this.frameClock.reset();
+		this.clearLocalEmoteHandler = registerLocalEmoteHandler(this.player);
 		this.options.onAreaChange(this.options.area);
 		this.setPrompt(null);
 		this.isHubJoined = false;
@@ -220,7 +227,7 @@ export abstract class WalkingScene extends ex.Scene<SceneActivationData> {
 		this.updateHub(step);
 		this.bonkFx?.update(step);
 
-		if (!this.inputManager || this.paused) return;
+		if (!this.inputManager || this.paused || isInventoryBlockingInput()) return;
 		// Typing in chat freezes the walker without dropping the hub peers.
 		if (isChatComposing()) {
 			this.player.vel = ex.Vector.Zero;
@@ -229,6 +236,11 @@ export abstract class WalkingScene extends ex.Scene<SceneActivationData> {
 		}
 		// Freeze the player while a travel animation (the train leaving) plays.
 		if (this.traveling) {
+			this.player.vel = ex.Vector.Zero;
+			updateFarmerGraphics(this.player, { x: 0, y: 0 });
+			return;
+		}
+		if (handleEmoteWheelInput(this.inputManager)) {
 			this.player.vel = ex.Vector.Zero;
 			updateFarmerGraphics(this.player, { x: 0, y: 0 });
 			return;
@@ -255,6 +267,7 @@ export abstract class WalkingScene extends ex.Scene<SceneActivationData> {
 				cameraAxis(this.player.pos.y, engine.halfDrawHeight, minY, worldHeight),
 			);
 		}
+		clearEmoteOnAction(this.inputManager, this.player);
 		updateFarmerGraphics(this.player, direction);
 		if (this.options.hubArea) {
 			const hasTrain = useGameStore.getState().activeFarm?.has_train !== false;
@@ -306,6 +319,7 @@ export abstract class WalkingScene extends ex.Scene<SceneActivationData> {
 
 	override onDeactivate(): void {
 		this.player.vel = ex.Vector.Zero;
+		this.clearLocalEmoteHandler?.();
 		this.inputManager?.destroy();
 		this.inputManager = undefined;
 		this.setPrompt(null);

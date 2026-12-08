@@ -36,6 +36,11 @@ export class StorylineSign {
 		this.actor.graphics.visible = visible;
 	}
 
+	/** Shows the sign only when the storyline needs it and the train is gone. */
+	syncVisibility(hasTrain: boolean, stage?: string): void {
+		this.setVisible(shouldShowFarmSign(hasTrain, stage));
+	}
+
 	handleClick(worldPos: ex.Vector): boolean {
 		if (!this.actor.graphics.visible) return false;
 		const halfW = 24;
