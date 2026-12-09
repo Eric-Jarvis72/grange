@@ -3,6 +3,8 @@ import type { HubArea, HubPeer } from "../../shared/types";
 import { socket } from "../socket";
 import { attachEmotes, detachEmotes } from "./emoteClient";
 import { PresencePeers } from "./presencePeers";
+import { enterVoiceRoom, exitVoiceRoom } from "./voice/voiceBridge";
+import { setVoiceListener } from "./voice/voiceListener";
 
 /** Positions are cosmetic; this keeps hub chatter light. */
 const SEND_INTERVAL_MS = 100;
@@ -51,6 +53,7 @@ export function joinHub(next: HubArea): void {
 			joined = true;
 			peers.attach(joinedChannel);
 			attachEmotes(joinedChannel, "hub");
+			enterVoiceRoom(`hub:${next}`, getHubPeers);
 			if (latest) send(latest.x, latest.y, true);
 		})
 		.receive("error", () => {
@@ -69,12 +72,14 @@ export function leaveHub(): void {
 	latest = null;
 	peers.detach();
 	detachEmotes("hub");
+	exitVoiceRoom();
 	leaving?.leave();
 }
 
 /** Reports the local avatar position; throttled and dead-banded. */
 export function publishHubPosition(x: number, y: number): void {
 	if (!Number.isFinite(x) || !Number.isFinite(y)) return;
+	setVoiceListener(x, y);
 	latest = { x, y };
 	if (!joined || !channel) return;
 	if (

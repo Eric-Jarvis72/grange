@@ -19,13 +19,11 @@ defmodule Grange.CropsTest do
     assert Crops.stage_sprite("midas_wheat", -3) == "crops/midas_wheat_0_seed.webp"
   end
 
-  test "harvest requirements depend on the tool" do
-    assert Crops.can_harvest?("wheat", :scythe)
-    refute Crops.can_harvest?("wheat", :hand)
-    assert Crops.can_harvest?("tomato", :scythe)
-    assert Crops.can_harvest?("tomato", :hand)
-    assert Crops.can_harvest?("lettuce", :hand)
-    assert Crops.can_harvest?("lettuce", :scythe)
+  test "harvest requirements require a scythe for all crops" do
+    for crop <- ["wheat", "tomato", "lettuce", "midas_wheat", "frost_lettuce", "sunburst_tomato"] do
+      assert Crops.can_harvest?(crop, :scythe)
+      refute Crops.can_harvest?(crop, :hand)
+    end
   end
 
   test "parse and encode crop strings round-trip remaining harvests" do

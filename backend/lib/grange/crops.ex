@@ -53,7 +53,7 @@ defmodule Grange.Crops do
       seed: "lettuce-seed",
       seed_cost: 6,
       sell_value: 12,
-      harvest_tool: :both,
+      harvest_tool: :scythe,
       harvests: 1,
       regrow_stage: -1,
       synergy: :moisture
@@ -65,7 +65,7 @@ defmodule Grange.Crops do
       seed: "tomato-seed",
       seed_cost: 12,
       sell_value: 15,
-      harvest_tool: :hand,
+      harvest_tool: :scythe,
       harvests: 2,
       regrow_stage: 2,
       synergy: :space
@@ -90,7 +90,7 @@ defmodule Grange.Crops do
       seed: "frost-lettuce-seed",
       seed_cost: 0,
       sell_value: 45,
-      harvest_tool: :both,
+      harvest_tool: :scythe,
       harvests: 1,
       regrow_stage: -1,
       synergy: :moisture,
@@ -103,7 +103,7 @@ defmodule Grange.Crops do
       seed: "sunburst-tomato-seed",
       seed_cost: 0,
       sell_value: 24,
-      harvest_tool: :hand,
+      harvest_tool: :scythe,
       harvests: 3,
       regrow_stage: 1,
       synergy: :space,
@@ -185,16 +185,10 @@ defmodule Grange.Crops do
   def family(_), do: :tomato
 
   @doc """
-  True when `tool` may harvest the mature crop. Only scythe-only crops require
-  the scythe; hand and both crops accept either tool. `nil` counts as a hand.
+  True when `tool` may harvest the mature crop. All crops require the scythe.
   """
   @spec can_harvest?(crop_id(), tool() | nil) :: boolean()
-  def can_harvest?(id, tool) do
-    case get(id).harvest_tool do
-      :scythe -> tool == :scythe
-      _ -> true
-    end
-  end
+  def can_harvest?(_id, tool), do: tool == :scythe
 
   @doc "The crop a seed item plants, or nil."
   @spec seed_crop(String.t()) :: crop_id() | nil

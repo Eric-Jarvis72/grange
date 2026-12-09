@@ -121,9 +121,9 @@ export interface RegisterFastOptions {
 	 */
 	walk?: "normal";
 	/**
-	 * Unlock the train before booting the world. Accounts without a train are
-	 * hidden from hub presence, so any spec that reads another player in a hub
-	 * needs one first.
+	 * Unlock the train before booting the world. Players without a train never
+	 * publish hub presence, so any spec that reads another player in a hub has
+	 * to own one first.
 	 */
 	train?: boolean;
 }

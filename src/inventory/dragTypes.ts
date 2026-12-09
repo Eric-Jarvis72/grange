@@ -7,6 +7,7 @@ export const BARN_DRAG_TYPE = "application/x-grange-barn";
 export interface BarnDragPayload {
 	item: string;
 	count: number;
+	slotIndex?: number;
 }
 
 export function serializeSlotRef(ref: SlotRef): string {

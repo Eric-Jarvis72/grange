@@ -67,6 +67,8 @@ Grange is a peaceful farming game with a hub world:
 - Chat with the people in the room you are in: your farm's visitors, or
   everyone in town (marketplace, casino, bank, livestock market). Press Enter
   to type; game notices share the same feed.
+- Opt into proximity voice chat in hubs and farms: Enable Voice, hold `V` to
+  talk, mute or leave from the HUD.
 
 The game is under active course-project development. Some UI is stubbed
 (Settings, whitelist management, some market tabs) and some behavior is
@@ -412,6 +414,39 @@ multiplayer spaces. Farms never join a hub channel.
 
 See `notes/hub-multiplayer.md` for the client flow and tuning constants.
 
+#### `voice:<room>`
+
+WebRTC signaling for the shared hubs and farms. The room name mirrors the
+underlying room (`voice:hub:marketplace`, `voice:hub:casino`,
+`voice:farm:<owner>`); farms and hubs never share a voice room.
+
+- Join requires a signed-in socket whose username is currently present in the
+  mirrored `hub:*` / `farm:*` room. This keeps private farms private and stops
+  a player tuning into an area they have not entered.
+- Join reply: `{id, room}` where `id` is a server-generated **per-tab** voice
+  id. Voice presence is keyed by that id with meta `{name: username}`, so a
+  second tab is a distinct voice peer while the avatar stays one per account.
+- Signals use the `voiceSignal` push: `{from, to, signal}`, where `signal` is
+  `{type: "offer"|"answer", sdp}` or `{type: "ice", candidate}`. The client
+  pushes `signal` with `{to, signal}`; the server overwrites `from` from the
+  socket's voice id and broadcasts to the room, and clients drop signals not
+  addressed to their own id.
+- Push-to-talk also pushes `speaking` with `{active}`; the server stamps
+  `{from, name}` from the session and broadcasts `voiceSpeaking`, which drives a
+  small microphone badge over the speaker's remote avatar.
+- Audio never touches the server. The browser runs a WebRTC mesh with perfect
+  negotiation (the smaller voice id is polite), buffering early ICE candidates.
+- Voice is opt-in: the microphone is only requested after **Enable Voice** in
+  the pause menu. Push-to-talk is hold `V`; `track.enabled` is only true while
+  `enabled && !muted && transmitting`.
+- Remote volume follows avatar presence distance: full inside
+  `VOICE_NEAR_DISTANCE` (80 px), silent at `VOICE_FAR_DISTANCE` (480 px).
+- `GET /api/voice/ice` (session required) returns the ICE server list built by
+  `Grange.VoiceConfig`; STUN has a public default and TURN comes from deploy
+  environment variables.
+
+See `notes/voice-chat.md` for the design, client flow, and test coverage.
+
 #### `table:blackjack` / `table:poker`
 
 The two seat-based casino games are **server-authoritative**. One global,
@@ -687,6 +722,7 @@ See `notes/chat.md` for the client flow and test coverage.
 │       ├── roulette* / slots* ← client-side casino games
 │       ├── resources.ts / *Resources.ts ← Excalibur image sources
 │       ├── worldAssets.ts     ← per-scene image groups + lazy loading
+│       ├── voice/             ← WebRTC controller, peers, audio, HUD, proximity
 │       └── walkCollisions / sceneObstacles / playerMovement / train
 ├── backend/
 │   ├── mix.exs
@@ -698,6 +734,7 @@ See `notes/chat.md` for the client flow and test coverage.
 │   │   ├── accounts.ex        ← registration/login/sessions/password reset
 │   │   ├── auth_token.ex       ← one-time verify/reset tokens
 │   │   ├── chat.ex             ← chat normalization + burst throttle
+│   │   ├── voice_config.ex     ← STUN/TURN ICE server assembly
 │   │   ├── mailer.ex           ← mail behaviour + templates
 │   │   ├── mailer/{console,mailtrap}.ex ← dev console / Mailtrap adapters
 │   │   ├── farm_store.ex      ← farm transactions, views, tick, broadcasts
@@ -726,9 +763,9 @@ See `notes/chat.md` for the client flow and test coverage.
 │   │   ├── router.ex          ← /api routes + SPA fallback
 │   │   ├── user_socket.ex     ← token auth in connect params
 │   │   ├── presence.ex        ← ephemeral hub/farm presence tracker
-│   │   ├── channels/{lobby,farm,hub,chat}_channel.ex
+│   │   ├── channels/{lobby,farm,hub,chat,voice}_channel.ex
 │   │   ├── channels/table_channel.ex ← server-authoritative casino tables
-│   │   └── controllers/{auth,economy,health,page,dev,fallback}_controller.ex
+│   │   └── controllers/{auth,economy,health,page,dev,fallback,voice}_controller.ex
 │   ├── priv/repo/migrations/  ← auto-run on boot
 │   └── test/                  ← ExUnit + support helpers + Credo checks
 ├── e2e/                       ← Playwright specs + shared helpers
@@ -1254,6 +1291,31 @@ while it sits in storage. On withdrawal the farm broadcast puts mirrored items
 the inventory; `useBarnStorage` only adds the non-mirrored items itself, so the
 stack cannot double.
 
+### 8.13 Voice chat
+
+Voice is an opt-in WebRTC mesh in the two hubs and on farms. The game server
+only signals; audio flows browser-to-browser.
+
+- **Enable Voice**, **Mute**, **Leave**, and retry live in the pause menu;
+  nothing is captured before the Enable Voice click. Hold `V` for push-to-talk.
+  The in-world HUD only shows an active session's status, peer count, and the
+  push-to-talk hint.
+- The voice channel is `voice:hub:marketplace`, `voice:hub:casino`, or
+  `voice:farm:<owner>`. The server admits a player only when that username is
+  already present in the mirrored room, so voice follows the normal visibility
+  and private-farm rules.
+- A new joiner creates a peer connection to every existing voice id; both sides
+  may offer, and perfect negotiation resolves collisions by voice-id order.
+  Voice ids are per tab; avatars remain per username.
+- Remote voices attenuate with distance using hub/farm presence positions.
+  The client polls every 150 ms and maps every voice peer by username to its
+  latest avatar position.
+- `GET /api/voice/ice` returns STUN/TURN servers built by `Grange.VoiceConfig`.
+  `STUN_URLS`, `TURN_URL`, `TURN_USERNAME`, and `TURN_CREDENTIAL` are read in
+  `runtime.exs`; TURN credentials are therefore never baked into the SPA.
+- Production must be served over HTTPS (or the browser hides `getUserMedia`),
+  and a TURN relay is needed when peers sit behind symmetric NATs.
+
 ---
 
 ## 9. Coding conventions
@@ -1765,12 +1827,18 @@ runs Gitleaks.
     it uses the normal movable-prop flow. `FarmProps.owner_only?/1` routes those
     actions through `authorize_owner`, so visitors and admins cannot move it even
     on an editable farm.
-46. **The casino tables are server-authoritative and global.** `Grange.Casino`
+46. **Voice is opt-in, room-scoped, and signal-only.** `voice:<room>` admits a
+    player only while their username is present in the mirrored hub/farm, and
+    the server stamps `from` from the socket's per-tab voice id. Never request
+    the microphone without the Enable Voice click, never route audio through
+    the game server, and never trust a client-supplied sender. TURN credentials
+    live in server env and are served by `/api/voice/ice`, not the bundle.
+47. **The casino tables are server-authoritative and global.** `Grange.Casino`
     owns the decks, seats, and turn order and settles hands against
     `users.balance` itself. The client only renders snapshots and never moves
     chips; the viewer's balance arrives in the snapshot and is mirrored with
     `economy.setBalance` (no delta). Roulette and slots are still client-side.
-47. **The casino tables are in-memory singletons.** One GenServer per game
+48. **The casino tables are in-memory singletons.** One GenServer per game
     (`"blackjack"`, `"poker"`) is started in the supervision tree and reset on
     node restart; there is no casino table in SQLite. Tests reset them with
     `Grange.Casino.Table.reset/1`.
@@ -1853,6 +1921,12 @@ them silently as part of an unrelated change; mention them in the PR.
   already inside `FarmStore.action/3`.
 - The dashboard and train menu filter on the last lobby snapshot, so a farm that
   flips private can linger in an open tab until the next `farms` push.
+- Voice is a peer-to-peer mesh, so bandwidth and CPU grow quadratically with the
+  room size. There is no SFU, recording, moderation, mute-other, or deafen, and
+  voice ids are per tab while avatars stay one per username.
+- Voice needs HTTPS in production and a TURN relay behind strict NATs; STUN
+  alone will not connect every pair. Remote audio can also stay silent until a
+  later user gesture if the browser blocks autoplay.
 
 ---
 
@@ -1863,6 +1937,7 @@ them silently as part of an unrelated change; mention them in the PR.
 - `notes/chat.md` — room chat, composer, throttling, and tests.
 - `notes/hub-multiplayer.md` — hub channel, presence, rendering, tuning.
 - `notes/farm-multiplayer.md` — farm settings, visitor rules, farm presence.
+- `notes/voice-chat.md` — WebRTC voice rooms, signaling, PTT, ICE/TURN, tests.
 - `notes/casino-multiplayer.md` — server-authoritative poker/blackjack tables.
 - `notes/npc-tutorial.md` — farmhand quest stages, prices, and test hook.
 - `notes/change-policy.md` — branch/PR/review policy.

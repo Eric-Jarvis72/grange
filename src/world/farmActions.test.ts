@@ -21,11 +21,17 @@ describe("resolveAction", () => {
 		});
 	});
 
-	it("hand-harvests softer crops when clicked without a scythe", () => {
+	it("requires a scythe for softer crops too", () => {
 		const tomato = { state: "ready" as const, crop: "tomato" };
-		expect(resolveAction("bucket", tomato, true)).toEqual({
+		const bucket = resolveAction("bucket", tomato, true);
+		expect(bucket.ok).toBe(false);
+		if (!bucket.ok) expect(bucket.shake).toBe(true);
+		const hoe = resolveAction("hoe", tomato, true);
+		expect(hoe.ok).toBe(false);
+		if (!hoe.ok) expect(hoe.shake).toBe(true);
+		expect(resolveAction("scythe", tomato, true)).toEqual({
 			ok: true,
-			plan: { kind: "harvest", tool: "hand" },
+			plan: { kind: "harvest", tool: "scythe" },
 		});
 	});
 });

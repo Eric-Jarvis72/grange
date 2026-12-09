@@ -41,6 +41,14 @@ config :phoenix, :json_library, Jason
 config :grange, :mailer, Grange.Mailer.Console
 config :grange, :app_url, "http://localhost:3200"
 
+# WebRTC voice chat ICE servers. Public STUN is enough for most home networks;
+# production can add a TURN relay from the deploy environment (runtime.exs).
+config :grange, :voice,
+  stun_urls: ["stun:stun.l.google.com:19302", "stun:stun1.l.google.com:19302"],
+  turn_url: nil,
+  turn_username: nil,
+  turn_credential: nil
+
 config :logger, :console,
   format: "$time $metadata[$level] $message\n",
   metadata: [:request_id]

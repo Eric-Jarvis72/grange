@@ -13,13 +13,18 @@ import {
 } from "./hubInterpolation";
 import { createNameLabel } from "./nameLabel";
 import { peerHit } from "./peerHit";
+import { createTalkingIndicator } from "./voice/talkingIndicator";
+import { useVoiceStore } from "./voice/voiceStore";
 
 /** Space between the avatar's feet and the bottom of its name label. */
 const LABEL_OFFSET_Y = 70;
+/** Microphone badge sits above the name. */
+const MIC_OFFSET_Y = LABEL_OFFSET_Y + 22;
 
 interface RemoteAvatar {
 	actor: ex.Actor;
 	label: ex.Actor;
+	mic: ex.Actor;
 	target: { x: number; y: number };
 	/** Eased position without the bonk knockback applied. */
 	base: { x: number; y: number };
@@ -73,6 +78,7 @@ export class HubPlayers {
 			if (seen.has(name)) continue;
 			remote.actor.kill();
 			remote.label.kill();
+			remote.mic.kill();
 			this.remotes.delete(name);
 		}
 	}
@@ -83,6 +89,7 @@ export class HubPlayers {
 		this.selfLabel.pos.y = this.local.pos.y - LABEL_OFFSET_Y;
 		this.selfLabel.z = this.local.z + 1;
 		this.selfLabel.graphics.visible = this.local.graphics.visible;
+		const speaking = new Set(useVoiceStore.getState().speaking);
 
 		for (const [name, remote] of this.remotes) {
 			const actor = remote.actor;
@@ -112,6 +119,7 @@ export class HubPlayers {
 			actor.z = depthForY(next.y);
 			updateFarmerGraphics(actor, remoteDirection(before, next));
 			this.placeLabel(remote.label, actor.pos, actor.z);
+			this.placeMic(remote.mic, actor.pos, actor.z, speaking.has(name));
 		}
 	}
 
@@ -137,6 +145,7 @@ export class HubPlayers {
 		for (const remote of this.remotes.values()) {
 			remote.actor.kill();
 			remote.label.kill();
+			remote.mic.kill();
 		}
 		this.remotes.clear();
 	}
@@ -156,13 +165,37 @@ export class HubPlayers {
 		this.scene.add(label);
 		this.placeLabel(label, actor.pos, actor.z);
 
+		const mic = createTalkingIndicator();
+		this.scene.add(mic);
+		this.placeMic(mic, actor.pos, actor.z, false);
+
 		const base = { x: peer.x, y: peer.y };
-		return { actor, label, target: { ...base }, base, bonk: null, lastEmoteAt: 0 };
+		return {
+			actor,
+			label,
+			mic,
+			target: { ...base },
+			base,
+			bonk: null,
+			lastEmoteAt: 0,
+		};
 	}
 
 	private placeLabel(label: ex.Actor, pos: ex.Vector, z: number): void {
 		label.pos.x = pos.x;
 		label.pos.y = pos.y - LABEL_OFFSET_Y;
 		label.z = z + 1;
+	}
+
+	private placeMic(
+		mic: ex.Actor,
+		pos: ex.Vector,
+		z: number,
+		speaking: boolean,
+	): void {
+		mic.pos.x = pos.x;
+		mic.pos.y = pos.y - MIC_OFFSET_Y;
+		mic.z = z + 2;
+		mic.graphics.visible = speaking;
 	}
 }

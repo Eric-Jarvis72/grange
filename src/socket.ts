@@ -11,6 +11,8 @@ import { reconcileServerItems } from "./inventory/itemSync";
 import type { ItemId } from "./inventory/items";
 import { useGameStore } from "./store";
 
+export { reasonOf } from "./socketReason";
+
 /** Session token used to authenticate the socket handshake. */
 let authToken: string | null = null;
 /** The latest durable item map from the lobby join reply. */
@@ -62,16 +64,6 @@ export interface FarmSettings {
 
 /** The lobby channel is shared by the whole app; farm visits live in farmSocket. */
 let lobby: Channel | null = null;
-
-export function reasonOf(payload: unknown): string | undefined {
-	if (payload && typeof payload === "object") {
-		if ("error" in payload)
-			return String((payload as { error?: unknown }).error);
-		if ("reason" in payload)
-			return String((payload as { reason?: unknown }).reason);
-	}
-	return undefined;
-}
 
 /**
  * Mirrors the server's durable rods, fish, and catalysts into the local
@@ -178,4 +170,5 @@ export function rebindAuth(): void {
 	joinLobby();
 }
 
+export * from "./world/farmActionSocket";
 export * from "./world/farmSocket";
