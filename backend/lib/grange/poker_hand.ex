@@ -39,7 +39,8 @@ defmodule Grange.PokerHand do
   defp straight_high([14, 5, 4, 3, 2]), do: 5
 
   defp straight_high([a, b, c, d, e])
-       when a == b + 1 and b == c + 1 and c == d + 1 and d == e + 1, do: a
+       when a == b + 1 and b == c + 1 and c == d + 1 and d == e + 1,
+       do: a
 
   defp straight_high(_ranks), do: nil
 

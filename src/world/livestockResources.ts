@@ -37,8 +37,21 @@ export const animalAnimationFrames = Object.fromEntries(
 	Record<"idle" | "walk" | "feed" | "rest", ex.ImageSource[]>
 >;
 
+export const shornSheepFrames = {
+	idle: shornFrames("idle", 2),
+	walk: shornFrames("walk", 4),
+	feed: shornFrames("feed", 4),
+	rest: shornFrames("rest", 2),
+};
+
+function shornFrames(state: string, count: number) {
+	return Array.from({ length: count }, (_, index) =>
+		image(`farm/animals/sheep-shorn/${state}-0${index + 1}.webp`),
+	);
+}
+
 export const animalAnimationResources = Object.values(
-	animalAnimationFrames,
+	{ ...animalAnimationFrames, shorn: shornSheepFrames },
 ).flatMap((states) => Object.values(states).flat());
 
 export const livestockSignImages: Record<AnimalId, ex.ImageSource> = {

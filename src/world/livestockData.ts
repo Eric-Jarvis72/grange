@@ -52,7 +52,7 @@ export const livestockPens: readonly LivestockPen[] = [
 	{
 		id: "pig",
 		name: "Pig",
-		price: 55,
+		price: 95,
 		x: 852,
 		y: 565,
 		approachX: 649,

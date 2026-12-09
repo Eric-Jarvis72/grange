@@ -24,7 +24,7 @@ interface MarketWindowProps {
 	onClose: () => void;
 }
 
-const STALL_TITLES: Record<MarketId, string> = {
+const STALL_TITLES: Record<Exclude<MarketId, "butcher">, string> = {
 	seed: "GRANGE MARKET - SEED STALL",
 	produce: "GRANGE MARKET - PRODUCE STALL",
 	hardware: "Hardware Store",
@@ -41,7 +41,7 @@ export function MarketWindow({
 	message,
 	onClose,
 }: MarketWindowProps) {
-	const [stall, setStall] = useState<MarketId>(market.id);
+	const [stall, setStall] = useState<MarketDefinition["id"]>(market.id);
 	const balance = useEconomyBalance();
 	const isHardware = market.id === "hardware";
 

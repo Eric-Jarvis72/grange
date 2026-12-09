@@ -54,6 +54,24 @@ if [ -n "${MAIL_FROM_NAME:-}" ]; then
   set_env_var MAIL_FROM_NAME "$MAIL_FROM_NAME"
 fi
 
+# Voice chat ICE servers. STUN has a usable default, and each TURN value is only
+# rewritten when provided so a manually managed relay is never clobbered.
+if [ -n "${STUN_URLS:-}" ]; then
+  set_env_var STUN_URLS "$STUN_URLS"
+fi
+
+if [ -n "${TURN_URL:-}" ]; then
+  set_env_var TURN_URL "$TURN_URL"
+fi
+
+if [ -n "${TURN_USERNAME:-}" ]; then
+  set_env_var TURN_USERNAME "$TURN_USERNAME"
+fi
+
+if [ -n "${TURN_CREDENTIAL:-}" ]; then
+  set_env_var TURN_CREDENTIAL "$TURN_CREDENTIAL"
+fi
+
 chmod 600 "$ENV_FILE"
 
 # One-time migration: previous releases kept the database inside the release

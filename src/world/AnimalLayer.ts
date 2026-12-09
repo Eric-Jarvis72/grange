@@ -4,7 +4,7 @@ import { openStep } from "./animalPen";
 import type { BlockRegistry } from "./blocking";
 import { saveAnimalPosition } from "./farmSocket";
 import type { AnimalId } from "./livestockData";
-import { animalAnimationFrames } from "./livestockResources";
+import { animalAnimationFrames, shornSheepFrames } from "./livestockResources";
 import { ownsFarmTile, TILE_SIZE } from "./mapData";
 
 type AnimalPhase = keyof typeof animalAnimationFrames.hen;
@@ -46,7 +46,7 @@ export class AnimalLayer {
 		this.farm = farm;
 		this.blocks = blocks;
 		const placed = farm?.placed_animals ?? [];
-		const signature = placed.map(({ id, species, x, y, facing_right }) => `${id}:${species}:${x}:${y}:${facing_right}`).join("|");
+		const signature = placed.map(({ id, species, x, y, facing_right, produce_at }) => `${id}:${species}:${x}:${y}:${facing_right}:${produce_at}`).join("|");
 		if (signature === this.signature) return;
 		this.signature = signature;
 		const previous = new Map(this.animals.map((animal) => [animal.saved.id, animal]));
@@ -72,8 +72,9 @@ export class AnimalLayer {
 
 	private syncPosition(animal: AnimalState, saved: PlacedAnimal): void {
 		animal.facingRight = saved.facing_right ?? false;
-		if (animal.saved.x === saved.x && animal.saved.y === saved.y) return;
+		const moved = animal.saved.x !== saved.x || animal.saved.y !== saved.y;
 		animal.saved = saved;
+		if (!moved) return;
 		const target = center(saved.x, saved.y);
 		if (animal.actor.pos.distance(target) < 1) return;
 		animal.target = target;
@@ -92,6 +93,17 @@ export class AnimalLayer {
 			);
 		});
 		return animal?.saved ?? null;
+	}
+
+	nearbyReady(point: ex.Vector): PlacedAnimal | undefined {
+		return this.animals
+			.map((animal) => ({ animal, distance: animal.actor.pos.distance(point) }))
+			.filter(({ animal, distance }) => distance <= 65 && this.ready(animal))
+			.sort((a, b) => a.distance - b.distance)[0]?.animal.saved;
+	}
+
+	private ready(animal: AnimalState): boolean {
+		return animal.saved.species !== "pig" && (animal.saved.produce_at ?? 0) <= Date.now();
 	}
 
 	update(delta: number): void {
@@ -224,12 +236,14 @@ export class AnimalLayer {
 	}
 
 	private paint(animal: AnimalState): void {
-		const frames =
-			animalAnimationFrames[animal.home.species as AnimalId][animal.phase];
+		const ready = this.ready(animal);
+		const shorn = animal.home.species === "sheep" && !ready;
+		const states = shorn ? shornSheepFrames : animalAnimationFrames[animal.home.species as AnimalId];
+		const frames = states[animal.phase];
 		const frame =
 			Math.floor(animal.elapsed / (animal.phase === "walk" ? 130 : 260)) %
 			frames.length;
-		const key = `${animal.phase}:${frame}:${animal.facingRight}`;
+		const key = `${animal.phase}:${frame}:${animal.facingRight}:${ready}`;
 		if (animal.painted === key) return;
 		animal.painted = key;
 		const source = frames[frame];
@@ -237,6 +251,11 @@ export class AnimalLayer {
 		const width = animal.home.species === "hen" ? 48 : 58;
 		sprite.scale = ex.vec(width / source.width, width / source.width);
 		sprite.flipHorizontal = animal.facingRight;
-		animal.actor.graphics.use(sprite);
+		animal.actor.graphics.use(ready ? new ex.GraphicsGroup({
+			members: [
+				{ graphic: sprite, offset: ex.vec(0, 9) },
+				{ graphic: new ex.Circle({ radius: 4, color: ex.Color.Yellow, strokeColor: ex.Color.Black, lineWidth: 1 }), offset: ex.vec(width / 2 - 4, 0) },
+			],
+		}) : sprite);
 	}
 }

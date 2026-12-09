@@ -11,7 +11,7 @@ const farm: ActiveFarm = {
 	barn: {},
 	animals: {},
 	is_public: false,
-	visitor_edit: false,
+	visitor_edit: false, sign_text: "",
 	fences: [],
 	fence_count: 1,
 	gates: [],

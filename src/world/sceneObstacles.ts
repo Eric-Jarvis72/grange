@@ -44,6 +44,7 @@ const marketplaceFootprints: Partial<
 	Record<MarketplacePropKey, PropFootprint>
 > = {
 	"seed-shop": { width: 0.9, depth: 115 },
+	butcher: { width: 0.85, depth: 84 },
 	"produce-stall": { width: 0.9, depth: 110 },
 	"game-hall": { width: 0.9, depth: 115 },
 	"livestock-pavilion": { width: 0.8, depth: 68 },

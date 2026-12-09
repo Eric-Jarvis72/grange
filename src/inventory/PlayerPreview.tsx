@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
 import { economy } from "../world/EconomyManager";
 import {
-	FARMER_FRAME_COUNT,
+	FARMER_COLUMNS,
 	FARMER_IDLE_FRAME,
+	FARMER_ROWS,
 	FARMER_SPRITE_URL,
 } from "../world/farmerSprite";
 import { getItemDef } from "./items";
@@ -33,12 +34,12 @@ export function PlayerPreview() {
 					data-testid="player-model"
 					style={{
 						backgroundImage: `url("${FARMER_SPRITE_URL}")`,
-						// The sheet is one row of frames; zoom so a single frame fills
-						// the element and pan to the idle frame.
-						backgroundSize: `${FARMER_FRAME_COUNT * 100}% 100%`,
+						// The sheet is 4 columns x 4 rows; zoom so a single frame
+						// fills the element and pan to the down-facing idle frame.
+						backgroundSize: `${FARMER_COLUMNS * 100}% ${FARMER_ROWS * 100}%`,
 						backgroundPosition: `${
-							FARMER_FRAME_COUNT > 1
-								? (FARMER_IDLE_FRAME / (FARMER_FRAME_COUNT - 1)) * 100
+							FARMER_COLUMNS > 1
+								? (FARMER_IDLE_FRAME / (FARMER_COLUMNS - 1)) * 100
 								: 0
 						}% 0`,
 					}}

@@ -1,7 +1,7 @@
 import { CATALYST_IDS, catalystForItem } from "../../shared/crops";
 import { useNotificationStore } from "../notifications/notificationStore";
 import { useGameStore } from "../store";
-import { emitUseCatalyst } from "../world/farmSocket";
+import { emitUseCatalyst } from "../socket";
 import { catalystQueuedNotice } from "../world/catalystMessages";
 import { useInventoryStore } from "./inventoryStore";
 import type { ItemId } from "./items";

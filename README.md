@@ -87,3 +87,24 @@ promotes that account; pass `--password` to also reset its password.
 
 CI builds a Mix release (with the built SPA in `priv/static`) and syncs it to
 the host, where systemd runs it. See `deploy/` for the unit and deploy script.
+
+### Voice chat
+
+Voice is browser-to-browser WebRTC; Phoenix only relays signaling. It is
+available in the marketplace, the casino, and on farms after a player clicks
+**Enable Voice** (hold `V` to talk). See `notes/voice-chat.md`.
+
+Voice needs a secure context: production must serve the site over **HTTPS**
+(the browser only exposes `getUserMedia` on HTTPS or localhost). STUN has a
+public default. For reliable connections behind strict NATs, configure TURN via
+the deploy environment:
+
+| Variable | Meaning |
+| --- | --- |
+| `STUN_URLS` | comma-separated STUN URLs (defaults to Google STUN) |
+| `TURN_URL` | TURN URL, e.g. `turn:relay.example.com:3478?transport=udp` |
+| `TURN_USERNAME` | TURN username |
+| `TURN_CREDENTIAL` | TURN credential |
+
+The deploy workflows pass the matching GitHub secrets to `deploy/deploy.sh`,
+which writes them into `~/grange.env`. Set only the values you use.

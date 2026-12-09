@@ -74,10 +74,18 @@ jobs:
           MAILTRAP_API_TOKEN: ${{ secrets.MAILTRAP_API_TOKEN }}
           MAIL_FROM_EMAIL: ${{ secrets.MAIL_FROM_EMAIL }}
           MAIL_FROM_NAME: ${{ secrets.MAIL_FROM_NAME }}
+          STUN_URLS: ${{ secrets.STUN_URLS }}
+          TURN_URL: ${{ secrets.TURN_URL }}
+          TURN_USERNAME: ${{ secrets.TURN_USERNAME }}
+          TURN_CREDENTIAL: ${{ secrets.TURN_CREDENTIAL }}
         run: |
           ssh "$DEPLOY_USER@$DEPLOY_HOST" \
             "APP_PORT=$APP_PORT APP_HOST=$DEPLOY_HOST \
              MAILTRAP_API_TOKEN='${MAILTRAP_API_TOKEN}' \
              MAIL_FROM_EMAIL='${MAIL_FROM_EMAIL}' \
              MAIL_FROM_NAME='${MAIL_FROM_NAME}' \
+             STUN_URLS='${STUN_URLS}' \
+             TURN_URL='${TURN_URL}' \
+             TURN_USERNAME='${TURN_USERNAME}' \
+             TURN_CREDENTIAL='${TURN_CREDENTIAL}' \
              bash $DEPLOY_PATH/deploy.sh"

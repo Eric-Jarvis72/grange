@@ -191,7 +191,7 @@ defmodule GrangeWeb.FarmChannelTest do
     FarmStore.action("Alice", %{"kind" => "plant", "x" => 1, "y" => 1})
     FarmStore.action("Alice", %{"kind" => "water", "x" => 1, "y" => 1})
     FarmStore.tick(System.system_time(:millisecond) + Farm.grow_ms() + 60_000)
-    FarmStore.action("Alice", %{"kind" => "harvest", "x" => 1, "y" => 1})
+    FarmStore.action("Alice", %{"kind" => "harvest", "x" => 1, "y" => 1, "tool" => "scythe"})
 
     {:ok, _reply, socket} = join_farm("Alice", "Alice")
 

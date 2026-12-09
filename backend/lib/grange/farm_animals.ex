@@ -4,6 +4,8 @@ defmodule Grange.FarmAnimals do
 
   alias Grange.{FarmAnimal, FarmFences, FarmGates, FarmRecord, Land, Repo, Tile}
 
+  alias Grange.LivestockProduction
+
   @species ~w(cow hen sheep pig)
 
   def list(owner) do
@@ -11,7 +13,14 @@ defmodule Grange.FarmAnimals do
       from(a in FarmAnimal,
         where: a.owner == ^owner,
         order_by: a.id,
-        select: %{id: a.id, species: a.species, x: a.x, y: a.y, facing_right: a.facing_right}
+        select: %{
+          id: a.id,
+          species: a.species,
+          x: a.x,
+          y: a.y,
+          facing_right: a.facing_right,
+          produce_at: a.produce_at
+        }
       )
     )
   end
@@ -24,6 +33,12 @@ defmodule Grange.FarmAnimals do
   end
 
   def place(owner, species, x, y) when species in @species do
+    atomic(fn -> place_animal(owner, species, x, y) end)
+  end
+
+  def place(_owner, _species, _x, _y), do: {:error, "unknown animal"}
+
+  defp place_animal(owner, species, x, y) do
     farm = Repo.get!(FarmRecord, owner)
 
     cond do
@@ -33,8 +48,6 @@ defmodule Grange.FarmAnimals do
       true -> save_place(farm, species, x, y)
     end
   end
-
-  def place(_owner, _species, _x, _y), do: {:error, "unknown animal"}
 
   @doc "Saves one completed walk to a neighboring tile."
   def checkpoint(owner, %{"id" => id, "from_x" => from_x, "from_y" => from_y, "x" => x, "y" => y})
@@ -106,10 +119,12 @@ defmodule Grange.FarmAnimals do
   defp opens_crossing?(_gate, _posts, _a, _b, _direction), do: false
 
   def pickup(owner, x, y, id \\ nil) do
-    case pickup_target(owner, x, y, id) do
-      nil -> {:error, "no animal here"}
-      animal -> save_pickup(owner, animal)
-    end
+    atomic(fn ->
+      case pickup_target(owner, x, y, id) do
+        nil -> {:error, "no animal here"}
+        animal -> save_pickup(owner, animal)
+      end
+    end)
   end
 
   defp pickup_target(owner, _x, _y, id) when is_integer(id),
@@ -124,11 +139,27 @@ defmodule Grange.FarmAnimals do
   end
 
   defp save_place(farm, species, x, y) do
-    Repo.insert!(%FarmAnimal{owner: farm.owner, species: species, x: x, y: y})
+    {produce_at, pending} =
+      case Map.get(farm.animal_production, species, []) do
+        [timer | rest] -> {timer, rest}
+        [] -> {LivestockProduction.next_at(species), []}
+      end
+
+    Repo.insert!(%FarmAnimal{
+      owner: farm.owner,
+      species: species,
+      x: x,
+      y: y,
+      produce_at: produce_at
+    })
+
     remaining = Map.get(farm.animals, species, 0) - 1
 
     farm
-    |> Ecto.Changeset.change(animals: Map.put(farm.animals, species, remaining))
+    |> Ecto.Changeset.change(
+      animals: Map.put(farm.animals, species, remaining),
+      animal_production: Map.put(farm.animal_production, species, pending)
+    )
     |> Repo.update!()
 
     :ok
@@ -140,9 +171,36 @@ defmodule Grange.FarmAnimals do
     held = Map.get(farm.animals, animal.species, 0)
 
     farm
-    |> Ecto.Changeset.change(animals: Map.put(farm.animals, animal.species, held + 1))
+    |> Ecto.Changeset.change(
+      animals: Map.put(farm.animals, animal.species, held + 1),
+      animal_production:
+        Map.update(
+          farm.animal_production,
+          animal.species,
+          [animal.produce_at],
+          &(&1 ++ [animal.produce_at])
+        )
+    )
     |> Repo.update!()
 
     :ok
+  end
+
+  defp atomic(operation) do
+    result =
+      Repo.transaction(
+        fn ->
+          case operation.() do
+            :ok -> :ok
+            {:error, reason} -> Repo.rollback(reason)
+          end
+        end,
+        mode: :immediate
+      )
+
+    case result do
+      {:ok, :ok} -> :ok
+      error -> error
+    end
   end
 end

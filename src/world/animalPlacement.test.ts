@@ -25,6 +25,7 @@ const farm: ActiveFarm = {
 	land_level: 4,
 	is_public: false,
 	visitor_edit: false,
+	sign_text: "",
 	fences: perimeter,
 	fence_count: 4,
 	gates: [],

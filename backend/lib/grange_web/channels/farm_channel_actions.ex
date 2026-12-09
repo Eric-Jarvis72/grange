@@ -49,6 +49,17 @@ defmodule GrangeWeb.FarmChannelActions do
   end
 
   def sell(socket, owner, item, count) do
+    if Grange.LivestockProduction.product?(item) do
+      case Grange.LivestockProduction.sell(owner, item, count) do
+        {:ok, balance} -> {:reply, {:ok, %{balance: balance}}, socket}
+        {:error, reason} -> {:reply, {:error, %{error: reason}}, socket}
+      end
+    else
+      sell_crop(socket, owner, item, count)
+    end
+  end
+
+  defp sell_crop(socket, owner, item, count) do
     case FarmStore.sell(owner, item, count) do
       {:ok, _farm} -> {:reply, :ok, socket}
       {:error, reason} -> {:reply, {:error, %{error: reason}}, socket}

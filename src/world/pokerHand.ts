@@ -1,15 +1,7 @@
+import type { HandCategory } from "../../shared/casino";
 import type { Card, Rank } from "./blackjack";
 
-export type HandCategory =
-	| "highCard"
-	| "pair"
-	| "twoPair"
-	| "trips"
-	| "straight"
-	| "flush"
-	| "fullHouse"
-	| "quads"
-	| "straightFlush";
+export type { HandCategory };
 
 const CATEGORY_RANK: Record<HandCategory, number> = {
 	highCard: 0,

@@ -13,6 +13,8 @@ import { useComboStore } from "./comboStore";
 import { CropLayer } from "./cropLayer";
 import { FarmBarn } from "./FarmBarn";
 import { canOpenFarmEmotes, FarmEmotes } from "./farmSceneEmotes";
+import { playFarmerAction } from "./farmerSprite";
+import { FarmRider } from "./farmRider";
 import { FarmPlacementPreview } from "./FarmPlacementPreview";
 import { FarmTravel } from "./FarmTravel";
 import { FencePlacementPreview } from "./FencePlacementPreview";
@@ -46,7 +48,7 @@ import { HorseRiding } from "./horseRiding";
 import { InputManager } from "./InputManager";
 import { MAP_HEIGHT, MAP_WIDTH, props } from "./mapData";
 import { SprinklerPlacementPreview } from "./SprinklerPlacementPreview";
-import { farmWalkObstacles } from "./sceneObstacles";
+import { farmWalkObstacles, setFarmLandLevel } from "./sceneObstacles";
 import { SprinklerLayer } from "./sprinklerRendering";
 import { SweepFx } from "./sweepFx";
 import { StorylineSign } from "./storylineSign";
@@ -80,13 +82,11 @@ export class FarmMapScene extends ex.Scene<SceneActivationData> {
 	private readonly riding: HorseRiding;
 	private readonly barn: FarmBarn;
 	private readonly fishing: FarmFishing;
-	private readonly onOpenHouse: () => void;
-	private readonly onTalkToNpc: () => void;
-	private readonly onOpenBrewery: () => void;
 	private npc?: FarmNpc;
 	private train!: TrainController;
 	private sign!: StorylineSign;
 	private presence?: FarmScenePresence;
+	private rider!: FarmRider;
 	private emotes!: FarmEmotes;
 	private paused = false;
 	/** Wall-clock gameplay step; see `frameClock.ts`. */
@@ -98,16 +98,14 @@ export class FarmMapScene extends ex.Scene<SceneActivationData> {
 		onPromptChange: (prompt: string | null) => void,
 		onAreaChange: (area: WorldArea) => void,
 		onFish: () => void,
-		onOpenHouse: () => void,
-		onTalkToNpc: () => void,
-		onOpenBrewery: () => void,
+		private readonly onOpenHouse: () => void,
+		private readonly onTalkToNpc: () => void,
+		private readonly onOpenBrewery: () => void,
+		private readonly onOpenSign: () => void,
 		onOpenTravel: () => void,
 		private readonly onOpenSignTravel?: () => void,
 	) {
 		super();
-		this.onOpenHouse = onOpenHouse;
-		this.onTalkToNpc = onTalkToNpc;
-		this.onOpenBrewery = onOpenBrewery;
 		this.fishing = new FarmFishing(isOwner, onFish, (prompt) =>
 			onPromptChange(prompt),
 		);
@@ -136,6 +134,7 @@ export class FarmMapScene extends ex.Scene<SceneActivationData> {
 
 		// Populate saved farm props and their collision/tool footprints.
 		const farm = useGameStore.getState().activeFarm;
+		setFarmLandLevel(farm?.land_level ?? 0);
 		this.syncFarmLayers(farm);
 		this.tileSync.syncLandLevel(farm);
 
@@ -144,6 +143,7 @@ export class FarmMapScene extends ex.Scene<SceneActivationData> {
 		this.sign = new StorylineSign(this);
 
 		this.player = createFarmPlayer(this);
+		this.rider = new FarmRider(this, this.player, this.riding, this.inputManager);
 		this.presence = new FarmScenePresence(this, this.player, (t) => this.hud.report(t));
 		this.npc = new FarmNpc(this);
 		this.emotes = new FarmEmotes(this.player, () =>
@@ -176,6 +176,7 @@ export class FarmMapScene extends ex.Scene<SceneActivationData> {
 			onUseSign: this.onOpenSignTravel,
 		});
 		this.toolInput.attach(engine);
+		engine.input.pointers.primary.on("down", () => playFarmerAction(this.player));
 
 		this.camera.pos = ex.vec(MAP_WIDTH / 2, MAP_HEIGHT / 2);
 		this.setHeldTool(farmToolForItem(selectedFarmItem()));
@@ -249,6 +250,8 @@ export class FarmMapScene extends ex.Scene<SceneActivationData> {
 			farm?.land_level ?? 0, this.hud.landBorderHint, (pos) => this.hud.trackPlayer(pos),
 		);
 
+		this.rider.update();
+
 		updateFarmInteractions({
 			owner: this.owner,
 			isOwner: this.isOwner,
@@ -265,9 +268,11 @@ export class FarmMapScene extends ex.Scene<SceneActivationData> {
 			step,
 			npcStatus: useNpcStore.getState().status,
 			sign: this.sign,
+			animals: this.animals,
 			onTalkToNpc: this.onTalkToNpc,
 			onOpenHouse: this.onOpenHouse,
 			onOpenBrewery: this.onOpenBrewery,
+			onOpenSign: this.onOpenSign,
 			onUseSign: this.onOpenSignTravel,
 			report: (message) => this.hud.report(message),
 		});

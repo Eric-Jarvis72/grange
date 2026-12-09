@@ -4,6 +4,7 @@ import { image, propImages, trainImage } from "./resources";
 
 export const marketplaceImages: Record<MarketplacePropKey, ex.ImageSource> = {
 	"seed-shop": image("marketplace/buildings/seed-shop.webp"),
+	butcher: image("marketplace/buildings/butcher.webp"),
 	"produce-stall": image("marketplace/buildings/produce-stall.webp"),
 	"game-hall": image("marketplace/buildings/game-hall.webp"),
 	"livestock-pavilion": image("marketplace/livestock/pavilion.webp"),

@@ -9,6 +9,8 @@ defmodule GrangeWeb.UserSocket do
   channel("farm:*", GrangeWeb.FarmChannel)
   channel("hub:*", GrangeWeb.HubChannel)
   channel("chat:*", GrangeWeb.ChatChannel)
+  channel("voice:*", GrangeWeb.VoiceChannel)
+  channel("table:*", GrangeWeb.TableChannel)
 
   @impl true
   def connect(params, socket, _connect_info) do

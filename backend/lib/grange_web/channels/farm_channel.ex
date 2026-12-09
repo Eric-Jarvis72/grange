@@ -117,6 +117,21 @@ defmodule GrangeWeb.FarmChannel do
   end
 
   @impl true
+  def handle_in("livestockProduct", %{"action" => action} = payload, socket)
+      when action in ["collect", "butcher"] do
+    authorize_owner(socket, fn owner ->
+      result =
+        if action == "collect",
+          do: Grange.LivestockProduction.collect(owner, payload["id"]),
+          else: Grange.LivestockProduction.butcher(owner, payload["species"])
+
+      case result do
+        {:ok, item} -> {:reply, {:ok, %{item: item}}, socket}
+        {:error, reason} -> {:reply, {:error, %{error: reason}}, socket}
+      end
+    end)
+  end
+
   def handle_in("sellProduce", %{"item" => item, "count" => count}, socket) do
     authorize_owner(socket, fn owner -> FarmChannelActions.sell(socket, owner, item, count) end)
   end

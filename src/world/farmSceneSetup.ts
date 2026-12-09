@@ -105,7 +105,7 @@ export function syncFarmLayers(
 	farm: ActiveFarm | null,
 	hasTrain = true,
 ): void {
-	farmProps.set(farm?.prop_overrides ?? [], hasTrain);
+	farmProps.set(farm?.prop_overrides ?? [], hasTrain, farm?.sign_text ?? "");
 	fences.set(farm?.fences ?? [], farm?.gates ?? []);
 	sprinklers.set(farm?.sprinklers ?? []);
 	animals.set(farm, blocks);

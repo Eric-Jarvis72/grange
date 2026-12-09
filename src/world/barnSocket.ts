@@ -6,7 +6,7 @@ export function emitSellProduce(
 	owner: string,
 	item: string,
 	count: number,
-	cb?: (res: Ack) => void,
+	cb?: (res: Ack & { balance?: number }) => void,
 ): void {
 	const channel = farmChannelFor(owner);
 	if (!channel) {
@@ -16,7 +16,7 @@ export function emitSellProduce(
 
 	channel
 		.push("sellProduce", { item, count })
-		.receive("ok", () => cb?.({ ok: true }))
+		.receive("ok", (payload: { balance?: number }) => cb?.({ ok: true, balance: payload?.balance }))
 		.receive("error", (payload: unknown) =>
 			cb?.({ ok: false, error: reasonOf(payload) ?? "Could not sell" }),
 		)

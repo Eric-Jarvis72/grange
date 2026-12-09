@@ -15,9 +15,10 @@ describe("market definitions", () => {
 		expect(MARKETS.seed.defaultCategory).toBe("seeds");
 	});
 
-	it("gives the produce market sell, fish, rods, tools, and train tabs", () => {
+	it("gives the produce market a separate Animal Products tab", () => {
 		expect(MARKETS.produce.categories).toEqual([
 			"sell",
+			"animal-products",
 			"fish",
 			"rods",
 			"tools",

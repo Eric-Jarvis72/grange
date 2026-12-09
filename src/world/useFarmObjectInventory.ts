@@ -19,6 +19,14 @@ export function useFarmObjectInventory(
 	const sprinklerCount = farm?.sprinkler_count;
 	const propInventory = farm?.prop_inventory;
 	const ownedAnimals = farm?.animals;
+	const goods = farm?.livestock_goods;
+	useEffect(() => {
+		if (!inventoryHydrated || !goods || !isOwner) return;
+		setItemCount("egg", goods.egg ?? 0);
+		for (const item of ["milk", "chicken", "beef", "mutton", "pork"] as const) {
+			setItemCount(item, goods[item] ?? 0);
+		}
+	}, [goods, inventoryHydrated, isOwner, setItemCount]);
 
 	useEffect(() => {
 		if (inventoryHydrated && fenceCount !== undefined && isOwner)

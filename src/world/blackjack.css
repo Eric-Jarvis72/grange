@@ -133,6 +133,12 @@
 	gap: 0.55rem;
 }
 
+.bj-subhand {
+	display: flex;
+	flex-direction: column;
+	gap: 0.2rem;
+}
+
 .bj-player-active {
 	border-color: #f5b82e;
 	background: rgba(245, 184, 46, 0.14);

@@ -273,14 +273,9 @@ button.hud-prompt:focus-visible {
 	color: inherit;
 }
 
-.inv-slot:hover {
-	border-color: #233311;
-	background: #aa855e;
-}
-
+.inv-slot:focus,
 .inv-slot:focus-visible {
-	outline: 2px solid #f0c040;
-	outline-offset: 1px;
+	outline: none;
 }
 
 .inv-slot-selected {

@@ -100,3 +100,6 @@ in `src/world/emoteClient.ts` and `HubPlayers`.
 - No authorization middleware beyond the channel; settings are checked there.
 - No interest management; everyone on a farm receives every presence update.
 - No persistence of farm visitor positions across sessions or restarts.
+- Voice chat rides a separate `voice:farm:<owner>` channel (see
+  `notes/voice-chat.md`); farm presence positions feed its proximity
+  attenuation.

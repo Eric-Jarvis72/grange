@@ -1,0 +1,35 @@
+.farm-sign {
+	margin: auto;
+	max-width: calc(100vw - 2rem);
+}
+
+.farm-sign::backdrop {
+	background: rgb(20 12 7 / 65%);
+}
+
+.farm-sign-form,
+.farm-sign-form label {
+	display: grid;
+	gap: 0.6rem;
+}
+
+.farm-sign-form textarea {
+	width: 100%;
+	padding: 0.6rem;
+	border: 1px solid #9d724a;
+	border-radius: 0.3rem;
+	background: #fff4dc;
+	color: #382314;
+	resize: vertical;
+}
+
+.farm-sign-message {
+	white-space: pre-wrap;
+	overflow-wrap: anywhere;
+}
+
+.farm-sign-actions {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0.5rem;
+}

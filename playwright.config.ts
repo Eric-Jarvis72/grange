@@ -25,6 +25,15 @@ export default defineConfig({
 	reporter: [["list"], ["html", { open: "never" }]],
 	use: {
 		baseURL: BASE_URL,
+		// Voice specs need a fake microphone; both flags make headless Chromium
+		// answer the permission prompt and emit a synthetic audio track.
+		permissions: ["microphone"],
+		launchOptions: {
+			args: [
+				"--use-fake-device-for-media-stream",
+				"--use-fake-ui-for-media-stream",
+			],
+		},
 	},
 	webServer: {
 		// Phoenix serves the built SPA (from backend/priv/static), so e2e

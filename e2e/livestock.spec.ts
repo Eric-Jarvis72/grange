@@ -27,15 +27,15 @@ test("enter the livestock market and buy a pig from its pen", async ({
 
 	const purchase = page.getByTestId("livestock-purchase");
 	await expect(purchase).toBeVisible();
-	await expect(purchase).toContainText("$55");
+	await expect(purchase).toContainText("$95");
 	await page.getByTestId("livestock-buy").click();
 	await expect(purchase).toContainText("Pig purchased!");
-	await expect(page.getByTestId("farm-balance")).toContainText("45");
+	await expect(page.getByTestId("farm-balance")).toContainText("5");
 	await expect(page.getByTestId("livestock-owned")).toHaveText("1");
 
 	await page.reload();
 	await waitForWorld(page);
-	await expect(page.getByTestId("farm-balance")).toContainText("45");
+	await expect(page.getByTestId("farm-balance")).toContainText("5");
 	await page.getByTestId("open-inventory").click();
 	await expect(
 		page.getByTestId("inventory-panel").locator('[data-item="pig"]'),

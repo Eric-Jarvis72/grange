@@ -3,7 +3,7 @@ defmodule Grange.LivestockMarket do
 
   alias Grange.{FarmAnimals, FarmRecord, FarmStore, Repo, User}
 
-  @prices %{"hen" => 25, "pig" => 55, "sheep" => 70, "cow" => 120}
+  @prices %{"hen" => 25, "pig" => 95, "sheep" => 70, "cow" => 120}
   @max_owned 99
 
   @spec buy(String.t(), String.t(), String.t()) ::

@@ -23,7 +23,8 @@ defmodule Grange.Inventory do
 
   @seed_items ~w(seed-bag wheat-seed lettuce-seed midas-wheat-seed frost-lettuce-seed sunburst-tomato-seed)
   @material_items ~w(wood-plank stone nails)
-  @ledger_items @seed_items ++ @material_items
+  @livestock_goods ~w(egg milk chicken beef mutton pork)
+  @ledger_items @seed_items ++ @material_items ++ @livestock_goods
   @animal_items ~w(cow hen sheep pig)
   @starter %{"seed-bag" => 10}
   @max_stack 99
@@ -313,10 +314,11 @@ defmodule Grange.Inventory do
   end
 
   defp validate_material_totals(owner, slots) do
-    actual = totals(slots, @material_items)
+    items = @material_items ++ @livestock_goods
+    actual = totals(slots, items)
     expected = holdings(owner)
 
-    if Enum.all?(@material_items, &(Map.get(actual, &1, 0) <= Map.get(expected, &1, 0))) do
+    if Enum.all?(items, &(Map.get(actual, &1, 0) <= Map.get(expected, &1, 0))) do
       :ok
     else
       {:error, "material count mismatch"}

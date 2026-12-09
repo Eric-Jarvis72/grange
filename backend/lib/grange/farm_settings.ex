@@ -52,6 +52,17 @@ defmodule Grange.FarmSettings do
     end)
   end
 
+  defp reduce_setting(acc, :sign_text, value) when is_binary(value) do
+    if byte_size(value) <= 640 and String.valid?(value) and String.length(value) <= 160 do
+      {:cont, {:ok, Map.put(acc, :sign_text, String.trim(value))}}
+    else
+      {:halt, {:error, "Sign text must be 160 characters or fewer"}}
+    end
+  end
+
+  defp reduce_setting(_acc, :sign_text, _value),
+    do: {:halt, {:error, "Invalid sign text"}}
+
   defp reduce_setting(acc, field, value) do
     case boolean(value) do
       {:ok, parsed} -> {:cont, {:ok, Map.put(acc, field, parsed)}}
@@ -63,6 +74,8 @@ defmodule Grange.FarmSettings do
   defp field(:is_public), do: :is_public
   defp field("visitor_edit"), do: :visitor_edit
   defp field(:visitor_edit), do: :visitor_edit
+  defp field("sign_text"), do: :sign_text
+  defp field(:sign_text), do: :sign_text
   defp field(_key), do: nil
 
   defp boolean(value) when is_boolean(value), do: {:ok, value}

@@ -1,0 +1,139 @@
+.butcher-window {
+	margin: auto;
+	width: min(48rem, calc(100% - 2rem));
+	max-height: calc(100% - 2rem);
+	padding: 0;
+	overflow: auto;
+	color: #3a2218;
+	background: #f8e6c7;
+	border: 4px solid #3d201a;
+	border-radius: 0.6rem;
+	box-shadow: 0 14px 40px #170c09a0;
+}
+
+.butcher-window::backdrop {
+	background: #180c0ab5;
+}
+
+.butcher-header,
+.butcher-footer {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 1rem;
+	padding: 1rem 1.25rem;
+}
+
+.butcher-header {
+	background: #70343a;
+	border-bottom: 4px solid #482127;
+	color: #fff0d3;
+}
+
+.butcher-header h2 {
+	margin: 0;
+	font: 1.6rem var(--font-display, serif);
+}
+
+.butcher-close,
+.butcher-confirm {
+	border: 2px solid #50252a;
+	border-radius: 0.35rem;
+	background: #70343a;
+	color: #fff0d3;
+	padding: 0.45rem 0.75rem;
+	font-weight: 700;
+}
+
+.butcher-close {
+	border-color: #ba7775;
+	font-size: 1.25rem;
+	line-height: 1;
+}
+
+.butcher-body {
+	padding: 1rem 1.25rem 1.25rem;
+}
+
+.butcher-body p,
+.butcher-footer p {
+	margin: 0;
+}
+
+.butcher-grid {
+	display: grid;
+	grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+	gap: 0.65rem;
+	margin-top: 0.85rem;
+}
+
+.butcher-card {
+	display: grid;
+	justify-items: center;
+	gap: 0.15rem;
+	padding: 0.7rem 0.4rem;
+	border: 2px solid #c49866;
+	border-radius: 0.4rem;
+	background: #fff2d8;
+}
+
+.butcher-card img {
+	width: 5rem;
+	height: 4.25rem;
+	object-fit: contain;
+	image-rendering: pixelated;
+}
+
+.butcher-yield {
+	display: flex;
+	align-items: center;
+	gap: 0.3rem;
+}
+
+.butcher-yield img {
+	width: 1.35rem;
+	height: 1.35rem;
+}
+
+.butcher-species {
+	font-weight: 750;
+	text-transform: capitalize;
+}
+
+.butcher-card strong {
+	color: #773139;
+}
+
+.butcher-card small {
+	color: #725441;
+}
+
+.butcher-card[aria-pressed="true"] {
+	border-color: #853f40;
+	background: #f5d4ad;
+	box-shadow: inset 0 0 0 1px #853f40;
+}
+
+.butcher-card:enabled:hover {
+	border-color: #853f40;
+}
+
+.butcher-window button:focus-visible {
+	outline: 3px solid #275e63;
+	outline-offset: 2px;
+}
+
+.butcher-window button:disabled {
+	opacity: 0.65;
+}
+
+.butcher-footer {
+	flex-wrap: wrap;
+	border-top: 2px solid #cb9f70;
+	background: #efd5ad;
+	font-size: 0.9rem;
+}
+
+.butcher-confirm {
+	margin-left: auto;
+}

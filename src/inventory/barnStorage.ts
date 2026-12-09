@@ -27,6 +27,109 @@ export function barnEntries(storage: Record<string, number>): BarnEntry[] {
 		.map(([itemId, count]) => ({ itemId: itemId as ItemId, count }));
 }
 
+export type BarnLayout = (ItemId | null)[];
+
+export function emptyBarnLayout(): BarnLayout {
+	return Array<ItemId | null>(BARN_SLOTS).fill(null);
+}
+
+/**
+ * Reconciles a client-side slot layout against the authoritative server
+ * storage map: keeps existing slot positions for items still in storage, and
+ * places any new items into the first free slots in alphabetical order.
+ */
+export function reconcileBarnLayout(
+	layout: BarnLayout,
+	storage: Record<string, number>,
+): BarnEntry[] | (BarnEntry | null)[] {
+	const next = emptyBarnLayout();
+	const seen = new Set<ItemId>();
+
+	for (let i = 0; i < BARN_SLOTS; i += 1) {
+		const id = layout[i];
+		if (!id || seen.has(id) || (storage[id] ?? 0) <= 0) continue;
+		next[i] = id;
+		seen.add(id);
+	}
+
+	const missing = Object.entries(storage)
+		.filter(([id, count]) => count > 0 && !seen.has(id as ItemId))
+		.sort(([a], [b]) => a.localeCompare(b))
+		.map(([id]) => id as ItemId);
+
+	let cursor = 0;
+	for (const id of missing) {
+		while (cursor < BARN_SLOTS && next[cursor] !== null) cursor += 1;
+		if (cursor >= BARN_SLOTS) break;
+		next[cursor] = id;
+		seen.add(id);
+	}
+
+	return next.map((id) =>
+		id ? { itemId: id, count: storage[id] ?? 0 } : null,
+	);
+}
+
+export function placeInBarnLayout(
+	layout: BarnLayout,
+	item: ItemId,
+	targetIndex: number,
+): BarnLayout {
+	if (targetIndex < 0 || targetIndex >= BARN_SLOTS) return layout;
+	const existing = layout[targetIndex];
+	if (existing !== null && existing !== item) return layout;
+	const next = layout.map((id) => (id === item ? null : id));
+	next[targetIndex] = item;
+	return next;
+}
+
+export function swapBarnLayout(
+	layout: BarnLayout,
+	fromIndex: number,
+	toIndex: number,
+): BarnLayout {
+	if (
+		fromIndex === toIndex ||
+		fromIndex < 0 ||
+		fromIndex >= BARN_SLOTS ||
+		toIndex < 0 ||
+		toIndex >= BARN_SLOTS
+	) {
+		return layout;
+	}
+	const next = [...layout];
+	[next[fromIndex], next[toIndex]] = [next[toIndex], next[fromIndex]];
+	return next;
+}
+
+const STORAGE_PREFIX = "grange:barn-layout:";
+
+export function loadBarnLayout(owner: string): BarnLayout {
+	try {
+		const raw = globalThis.localStorage?.getItem(`${STORAGE_PREFIX}${owner}`);
+		if (!raw) return emptyBarnLayout();
+		const parsed = JSON.parse(raw);
+		if (!Array.isArray(parsed)) return emptyBarnLayout();
+		return Array.from({ length: BARN_SLOTS }, (_, i) => {
+			const val = parsed[i];
+			return typeof val === "string" && val in ITEMS ? (val as ItemId) : null;
+		});
+	} catch {
+		return emptyBarnLayout();
+	}
+}
+
+export function saveBarnLayout(owner: string, layout: BarnLayout): void {
+	try {
+		globalThis.localStorage?.setItem(
+			`${STORAGE_PREFIX}${owner}`,
+			JSON.stringify(layout),
+		);
+	} catch {
+		// Ignore storage quota / SSR errors.
+	}
+}
+
 /**
  * Buildings and decor keep the farm spot recorded by their `farm_props` row, so
  * storing one would strand it. The server refuses these deposits too.

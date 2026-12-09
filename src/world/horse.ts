@@ -15,7 +15,6 @@ import {
 	type HorseGraphics,
 	updateHorseGraphics,
 } from "./horseSprite";
-import { placeholderSquareImage } from "./horseResources";
 import type { InputVector } from "./InputManager";
 import { MAP_HEIGHT, MAP_WIDTH } from "./mapData";
 import { moveAroundObstacles, type WalkObstacle } from "./walkCollisions";
@@ -32,10 +31,6 @@ const STUCK_MS = 500;
 const FEET_RADIUS = 14;
 /** Longest single physics step, so a background tab cannot teleport a horse. */
 const MAX_STEP_MS = 100;
-/** Size of the placeholder square overlay, in world pixels. */
-const PLACEHOLDER_SIZE = 32;
-/** How far above the horse's feet the placeholder sits (over its back). */
-const PLACEHOLDER_OFFSET_Y = -48;
 
 /** World-space limits horses never leave. */
 const WORLD_BOUNDS: WanderBounds = {
@@ -53,7 +48,6 @@ const WORLD_BOUNDS: WanderBounds = {
  */
 export class Horse extends ex.Actor {
 	private readonly art: HorseGraphics;
-	private readonly placeholder: ex.Actor;
 	private readonly home: Point;
 	private readonly roam: number;
 	private readonly obstacles: WalkObstacle[];
@@ -86,33 +80,11 @@ export class Horse extends ex.Actor {
 		this.target = { x: spawn.x, y: spawn.y };
 		this.art = buildHorseGraphics(spawn.color);
 		addHorseGraphics(this, this.art);
-		this.placeholder = this.buildPlaceholder();
 		this.lastPos = this.pos.clone();
 		this.idleRemaining = idleDuration(this.random);
 		scene.add(this);
-		scene.add(this.placeholder);
 	}
 
-	/** Placeholder square drawn on top of the horse until real art replaces it. */
-	private buildPlaceholder(): ex.Actor {
-		const square = placeholderSquareImage.toSprite();
-		const scale = PLACEHOLDER_SIZE / placeholderSquareImage.width;
-		square.scale = ex.vec(scale, scale);
-		const actor = new ex.Actor({
-			pos: ex.vec(this.pos.x, this.pos.y + PLACEHOLDER_OFFSET_Y),
-			anchor: ex.vec(0.5, 0.5),
-			z: this.z + 1,
-		});
-		actor.graphics.use(square);
-		actor.graphics.visible = false;
-		return actor;
-	}
-
-	/** Keeps the placeholder square sitting on the horse's back. */
-	private syncPlaceholder(): void {
-		this.placeholder.pos = ex.vec(this.pos.x, this.pos.y + PLACEHOLDER_OFFSET_Y);
-		this.placeholder.z = this.z + 1;
-	}
 
 	override onPreUpdate(_engine: ex.Engine, elapsed: number): void {
 		if (this.mounted) return;
@@ -125,7 +97,6 @@ export class Horse extends ex.Actor {
 		}
 		this.z = 100 + Math.floor(this.pos.y);
 		updateHorseGraphics(this, this.art, this.facing, this.walking);
-		this.syncPlaceholder();
 	}
 
 	/** True while a player is riding, which suspends the wander behaviour. */
@@ -133,9 +104,18 @@ export class Horse extends ex.Actor {
 		return this.mounted;
 	}
 
+	/** Side the horse currently faces; its art is a side view. */
+	currentFacing(): HorseFacing {
+		return this.facing;
+	}
+
+	/** True while the horse is trotting rather than grazing. */
+	isWalking(): boolean {
+		return this.walking;
+	}
+
 	mount(): void {
 		this.mounted = true;
-		this.placeholder.graphics.visible = true;
 	}
 
 	/** Puts the horse back to grazing once its rider steps off. */
@@ -143,7 +123,6 @@ export class Horse extends ex.Actor {
 		this.mounted = false;
 		this.walking = false;
 		this.idleRemaining = idleDuration(this.random);
-		this.placeholder.graphics.visible = false;
 	}
 
 	/** Moves under player control while ridden: the horse takes the input vector
@@ -171,7 +150,6 @@ export class Horse extends ex.Actor {
 		this.walking = moving;
 		this.z = 100 + Math.floor(this.pos.y);
 		updateHorseGraphics(this, this.art, this.facing, moving);
-		this.syncPlaceholder();
 	}
 
 	/** Picks a fresh target and starts moving toward it. */

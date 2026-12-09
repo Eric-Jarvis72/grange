@@ -133,7 +133,8 @@ export function useFarmMarket(target: string | undefined, isOwner: boolean) {
 				setMarketMessage(res.error ?? "Sale failed.");
 				return;
 			}
-			economy.sell(item.price * quantity);
+			if (typeof res.balance === "number") economy.setBalance(res.balance);
+			else economy.sell(item.price * quantity);
 			setMarketMessage(
 				`Sold ${quantity} ${item.name} for $${item.price * quantity}.`,
 			);
@@ -260,7 +261,7 @@ export function useFarmMarket(target: string | undefined, isOwner: boolean) {
 					},
 				];
 			}
-			const owned = farm?.barn?.[item.id] ?? 0;
+			const owned = (farm?.barn?.[item.id] ?? 0) + (farm?.livestock_goods?.[item.id] ?? 0);
 			return [
 				item.id,
 				{

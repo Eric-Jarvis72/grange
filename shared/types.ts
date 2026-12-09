@@ -81,12 +81,14 @@ export interface ActiveFarm {
 	tomatoes: number;
 	/** Produce held per produce item id (crop id), e.g. `{ tomato: 3 }`. */
 	barn: Record<string, number>;
+	livestock_goods?: Record<string, number>;
 	/** Livestock owned by this farm, keyed by animal species. */
 	animals: Record<string, number>;
 	/** Individual animals placed on the map; `animals` counts only carried ones. */
 	placed_animals?: Array<{
 		id: number;
 		facing_right?: boolean;
+		produce_at?: number | null;
 		species: "cow" | "hen" | "sheep" | "pig";
 		x: number;
 		y: number;
@@ -96,6 +98,7 @@ export interface ActiveFarm {
 	is_public: boolean;
 	/** Whether visitors may farm, build fences/gates, and move props. */
 	visitor_edit: boolean;
+	sign_text: string;
 	/** Whether this farm owns a train (unlocked via the introductory storyline). */
 	has_train?: boolean;
 	fences: Array<{ x: number; y: number }>;
@@ -222,4 +225,23 @@ export type FarmAction = {
 export interface ServerState {
 	players: Player[];
 	farms: FarmSummary[];
+}
+
+/** A per-tab participant in a WebRTC voice room. */
+export interface VoicePeer {
+	/** Server-generated per-tab id, distinct from the username. */
+	id: string;
+	name: string;
+}
+
+/** A WebRTC signaling payload relayed by the voice channel. */
+export type VoiceSignal =
+	| { type: "offer" | "answer"; sdp: string }
+	| { type: "ice"; candidate: RTCIceCandidateInit | null };
+
+/** A signal addressed to one voice peer; `from` is stamped by the server. */
+export interface VoiceSignalMessage {
+	from: string;
+	to: string;
+	signal: VoiceSignal;
 }

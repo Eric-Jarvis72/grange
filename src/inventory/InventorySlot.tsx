@@ -22,7 +22,7 @@ interface Props {
 	selected?: boolean;
 	keyHint?: string;
 	/** Called when a stack is dropped from barn storage onto this slot. */
-	onReceiveBarn?: (payload: BarnDragPayload) => void;
+	onReceiveBarn?: (payload: BarnDragPayload, target: SlotRef) => void;
 	/**
 	 * Called when this slot is shift-clicked. The barn window passes its
 	 * deposit handler so shift-click stores the stack instead of moving it
@@ -72,7 +72,7 @@ export function InventorySlot({
 			return;
 		}
 		const barn = parseBarnPayload(e.dataTransfer.getData(BARN_DRAG_TYPE));
-		if (barn) onReceiveBarn?.(barn);
+		if (barn) onReceiveBarn?.(barn, ref);
 	}
 
 	function onClick(e: React.MouseEvent) {

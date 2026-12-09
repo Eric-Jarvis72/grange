@@ -11,8 +11,10 @@ export interface ActiveEmote {
 /** How long a received emote stays listed for the renderer and e2e hooks. */
 export const EMOTE_VISIBLE_MS = 5_000;
 
-let activeChannel: Channel | null = null;
-let handlerRef: number | null = null;
+/** Which joined room a listener belongs to. Hubs win when both are open. */
+export type EmoteSurface = "hub" | "farm";
+
+const channels = new Map<EmoteSurface, { channel: Channel; ref: number }>();
 const active = new Map<string, ActiveEmote>();
 const expiryTimers = new Map<string, ReturnType<typeof setTimeout>>();
 const listeners = new Set<(emotes: string[]) => void>();
@@ -37,25 +39,36 @@ export function parseEmote(payload: unknown): ActiveEmote | null {
 	};
 }
 
-/** Listens for emotes on the active surface (the joined hub or farm channel). */
-export function attachEmotes(channel: Channel): void {
-	detachEmotes();
-	activeChannel = channel;
-	handlerRef = channel.on("emote", (payload: unknown) => receiveEmote(payload));
+/**
+ * Listens for emotes on a joined room. A player in a hub still holds their own
+ * farm channel, so the two surfaces are tracked separately instead of the last
+ * join silently winning the emote route.
+ */
+export function attachEmotes(
+	channel: Channel,
+	surface: EmoteSurface = "farm",
+): void {
+	detachEmotes(surface);
+	const ref = channel.on("emote", (payload: unknown) => receiveEmote(payload));
+	channels.set(surface, { channel, ref });
 }
 
-export function detachEmotes(): void {
-	if (activeChannel && handlerRef !== null)
-		activeChannel.off("emote", handlerRef);
-	activeChannel = null;
-	handlerRef = null;
+/** Drops one surface, or every surface when called without an argument. */
+export function detachEmotes(surface?: EmoteSurface): void {
+	for (const key of surface ? [surface] : [...channels.keys()]) {
+		const entry = channels.get(key);
+		if (entry) entry.channel.off("emote", entry.ref);
+		channels.delete(key);
+	}
+	if (channels.size > 0) return;
 	clearActive();
 	emit();
 }
 
 /** Sends the local player's emote; no-op outside a joined room. */
 export function publishEmote(id: EmoteId): void {
-	activeChannel?.push("emote", { emote: id });
+	const target = channels.get("hub") ?? channels.get("farm");
+	target?.channel.push("emote", { emote: id });
 }
 
 export function getActiveEmotes(): ActiveEmote[] {

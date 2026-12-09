@@ -18,7 +18,7 @@ function farm(overrides: Partial<ActiveFarm> = {}): ActiveFarm {
 		animals: {},
 		land_level: 4,
 		is_public: false,
-		visitor_edit: false,
+		visitor_edit: false, sign_text: "",
 		fences: [],
 		fence_count: 0,
 		gates: [],

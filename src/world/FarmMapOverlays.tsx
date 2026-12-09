@@ -3,6 +3,7 @@ import { CasinoOverlays, type CasinoOverlay } from "./CasinoOverlays";
 import { FishingOverlay } from "./FishingOverlay";
 import { HouseMenu } from "./HouseMenu";
 import { LivestockPurchaseOverlay } from "./LivestockPurchaseOverlay";
+import { ButcherWindow } from "./ButcherWindow";
 import { MarketWindow } from "./MarketWindow";
 import { MARKETS, type MarketId } from "./marketData";
 import { NpcTradeWindow } from "./NpcTradeWindow";
@@ -65,7 +66,13 @@ interface FarmMapOverlaysProps {
 export function FarmMapOverlays(props: FarmMapOverlaysProps) {
 	return (
 		<>
-			{props.market && (
+			{props.market === "butcher" && (
+				<ButcherWindow
+					farm={props.isOwner ? props.farm : null}
+					onClose={props.onCloseMarket}
+				/>
+			)}
+			{props.market && props.market !== "butcher" && (
 				<MarketWindow
 					market={MARKETS[props.market]}
 					controls={props.itemControls}

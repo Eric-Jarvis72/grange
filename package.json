@@ -16,6 +16,7 @@
     "build": "tsc -p tsconfig.json && vite build",
     "art:cards": "node scripts/generate-card-art.mjs",
     "art:emotes": "node scripts/generate-emote-art.mjs",
+    "art:farmer": "node scripts/generate-farmer-art.mjs",
     "preview": "vite preview",
     "test": "vitest run --passWithNoTests",
     "test:backend": "node scripts/run-mix.mjs test",
@@ -51,6 +52,6 @@
     "@types/react-dom": "^18.3.7",
     "concurrently": "^9.2.5",
     "typescript": "^5.9.3",
-    "vitest": "^3.2.7"
+    "vitest": "^4.1.11"
   }
 }
